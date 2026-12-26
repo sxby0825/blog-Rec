@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { parse } from 'yaml';
 import { checkSite, siteURL } from '../scripts/site.mjs';
 import { adminConfig, checkAdmin } from '../scripts/admin.mjs';
@@ -41,7 +42,18 @@ test('发布地址拒绝空域名段，保留自定义域名和内网 HTTPS 地�
   assert.equal(siteURL('https://192.168.0.1:8443/', true).port, '8443');
 });
 
-test('Pages 地址、文章预览和令牌登录配置校验', () => {
+test('Pages 正式构建沿用 hugo.yaml 的根地址，子路径仅用于试构建', () => {
+  const workflow = parse(readFileSync('.github/workflows/site.yml', 'utf8'));
+  const build = workflow.jobs.build;
+  const release = build.steps.find(step => step.if === "steps.pages.outcome == 'success'");
+  assert.equal(parse(readFileSync('hugo.yaml', 'utf8')).baseURL, 'https://blog.xlmy.net/');
+  assert.equal(release.run, 'npm run release');
+  for (const scope of [workflow, build, release]) assert.equal(scope.env?.HUGO_BASEURL, undefined);
+  assert.ok(build.steps.some(step => step.if === "steps.pages.outcome == 'skipped'" &&
+    step.run === 'npm run build -- --baseURL https://example.org/blog/'));
+});
+
+test('显式子路径、文章预览和令牌登录配置校验', () => {
   const source = readFileSync('static/admin/config.yml', 'utf8');
   const base = siteURL('https://sxby0825.github.io/blog-Rec', true);
   const config = parse(adminConfig(source, base));
@@ -134,7 +146,29 @@ test('文章配图预留实际尺寸，SVG 不借用子图形宽高，保留链�
   assert.match(image('外链'), /src="https:\/\/example.org\/photo\.png"/);
 });
 
-test('子目录站点的中文导航、搜索、RSS、分页、文章附件和下架清理', t => {
+function checkLegacyRedirect(html) {
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .find(match => match[1].includes('sxby0825.github.io'))?.[1];
+  assert.ok(script, '缺少旧 Pages 入口跳转');
+  const old = 'https://sxby0825.github.io/blog-Rec/';
+  const root = 'https://blog.xlmy.net/';
+  function redirects(href) {
+    const calls = [];
+    const location = Object.assign(new URL(href), { replace: url => calls.push(url) });
+    runInNewContext(script, { location, URL });
+    return calls;
+  }
+  for (const suffix of ['', 'posts/%E6%96%87%E7%AB%A01/?q=a%2Bb#part', 'blog-Rec/posts/', '/example.org/a']) {
+    assert.deepEqual(redirects(old + suffix), [root + suffix]);
+  }
+  for (const href of [root, root + 'blog-Rec/', 'http://localhost:1313/blog-Rec/', old + 'admin',
+    old + 'admin/', old + 'admin/cms/editor.js', old.replace('https:', 'http:'),
+    old.replace('blog-Rec/', 'blog-Rec-other/'), old.replace('.io/', '.io.example.org/')]) {
+    assert.deepEqual(redirects(href), [], href);
+  }
+}
+
+test('根域名和子目录的中文导航、搜索、RSS、分页、文章附件和下架清理', t => {
   const { root, content, dest, hugo } = fixture(t);
   for (const file of ['hugo.yaml', 'config', 'layouts', 'assets', 'static/landscape.svg', 'static/mark.svg', 'static/admin']) {
     cpSync(file, join(root, file), { recursive: true });
@@ -166,7 +200,7 @@ test('子目录站点的中文导航、搜索、RSS、分页、文章附件和�
   build(base, '--buildDrafts', '--buildFuture', '--buildExpired');
   assert.equal(JSON.parse(read('index.json')).length, 12);
   const canonical = file => read(file).match(/<link rel=canonical href=([^>]+)>/)?.[1];
-  for (const url of [siteURL('https://example.org/'), base]) {
+  for (const url of [siteURL('https://blog.xlmy.net/'), base]) {
     build(url);
     const keep = ['index.html', 'page/1/index.html', 'posts/文章1/index.html', 'categories/随笔/page/2/index.html'];
     const before = keep.map(read);
@@ -179,6 +213,16 @@ test('子目录站点的中文导航、搜索、RSS、分页、文章附件和�
     assert.equal(config.collections[0].preview_path, url.pathname.slice(1) + 'posts/{{slug}}/');
     assert.ok(read('admin/index.html').includes('src="./cms/editor.js"'));
     assert.ok(read('admin/index.html').includes('href="./config.yml"'));
+    assert.doesNotMatch(read('admin/index.html'), /sxby0825\.github\.io/);
+    if (url.pathname === '/') {
+      checkLegacyRedirect(read('index.html'));
+      assert.match(read('posts/文章1/index.html'), /sxby0825\.github\.io/);
+      assert.match(read('index.html'), /src=\/landscape\.svg/);
+      assert.match(read('search/index.html'), /src=\/assets\/js\/search\./);
+      assert.ok(JSON.parse(read('index.json')).every(entry => entry.permalink.startsWith('/posts/')));
+    } else {
+      assert.doesNotMatch(read('index.html'), /sxby0825\.github\.io/);
+    }
     for (const list of ['', 'posts/', 'tags/中文/']) {
       const path = list + 'page/2/';
       assert.equal(canonical(path + 'index.html'), new URL(path, url).href);

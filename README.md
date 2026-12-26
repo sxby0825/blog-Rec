@@ -2,7 +2,7 @@
 
 Hugo 负责生成静态站，PaperMod 提供中文页面，Sveltia CMS 在浏览器里编辑 Markdown。原稿保留在 `blogmd/`。站点只读取 `content/` 中的文章。
 
-**先写作，再确认读者能看到什么。** GitHub Pages 发布地址为 [Blog Rec](https://sxby0825.github.io/blog-Rec/)，[文章管理](https://sxby0825.github.io/blog-Rec/admin/) 随站发布。本地构建默认保留 `https://blog.xlmy.net/`，主域保留导航。首次安装见下文，发布步骤见[维护指南](docs/operations.md)和[发布检查](docs/release-readiness.md)。
+**先写作，再确认读者能看到什么。** [Blog Rec](https://blog.xlmy.net/) 和[文章管理](https://blog.xlmy.net/admin/) 由 GitHub Pages 托管，通过博客域名的根目录访问。主域保留导航。首次安装见下文，发布步骤见[维护指南](docs/operations.md)和[发布检查](docs/release-readiness.md)。
 
 | 用途 | PowerShell 命令 | 结果 |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ npm.cmd run import
 
 ### 在其他设备上编辑
 
-1. 部署成功后，用可信设备打开 [Pages 后台](https://sxby0825.github.io/blog-Rec/admin/)。登录页公开，写入需要 GitHub 账号有权向 `sxby0825/blog-Rec` 的 `main` 分支提交。
+1. 用可信设备打开[文章管理](https://blog.xlmy.net/admin/)。[原 Pages 后台](https://sxby0825.github.io/blog-Rec/admin/) 仍可独立访问。登录页公开，写入需要 GitHub 账号有权向 `sxby0825/blog-Rec` 的 `main` 分支提交。
 2. 在 GitHub 创建有到期日的细粒度个人访问令牌，仅选择 `sxby0825/blog-Rec`，给 **Contents** 授予 **Read and write**。在 Sveltia 内置的 GitHub 访问令牌入口登录。不要把令牌放进文件、网址、截图或聊天记录。
 3. 保存会提交到 `main`。启用 `DEPLOY_PAGES=true` 后，Actions 验证成功会自动部署。**草稿正文及附件在公开仓库里也可见**。写完从用户菜单退出，确认回到登录页。令牌丢失时立即在 GitHub 撤销。
 4. 切回本地写作前先检查工作区，保留未提交的修改，再同步最新的 `main` 并刷新编辑器。详细设置见[上线与维护](docs/operations.md)。
@@ -144,7 +144,7 @@ npm.cmd run release
 
 测试会单独构建现有文章，核对搜索索引、目录锚点、本地图片和代码块渲染。随后在隔离目录测试原稿导入，检查元数据、命名冲突、重复导入、后台路径和草稿清理。无原稿时使用测试样本。构建会清理 `public/` 中过期的页面，只应在该目录存放生成物。开发预览和构建都只在本机运行。
 
-本地模拟 Pages 发布用 `npm.cmd run release -- --baseURL https://sxby0825.github.io/blog-Rec/`。脚本优先读取 `--baseURL`，其次是环境变量 `HUGO_BASEURL`，最后读取 `hugo.yaml` 中的 `https://blog.xlmy.net/`。Actions 启用 Pages 后自动取部署地址。
+本机和 Actions 的正式构建都执行 `npm run release`，使用 `hugo.yaml` 中的 `https://blog.xlmy.net/`。反向代理已映射 Pages 项目目录，站内链接无需项目名前缀。本地测试其他路径时可用 `--baseURL` 或 `HUGO_BASEURL` 覆盖地址，命令行优先。
 
 正式构建校验后台入口、配置和打包资源，排除草稿、未来和过期文章，并检查站点地址、RSS、搜索索引和站点地图。`static/uploads/` 是公开目录，包括仅被草稿引用的全局图片。Pages 只部署 `public/` 中的文件。源码仓库排除 `public/`、`static/admin/cms/`、原稿、本地工具和依赖。
 

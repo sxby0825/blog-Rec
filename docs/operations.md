@@ -1,13 +1,13 @@
 # Blog Rec 上线与维护
 
-Sveltia CMS 与 Hugo 静态站一起部署。可以从 [Pages 后台](https://sxby0825.github.io/blog-Rec/admin/) 编辑公开仓库 `sxby0825/blog-Rec` 的 `main` 分支，也可以在本机直接编辑项目目录。网站阅读和登录页公开，写入权限由 GitHub 控制。
+[Blog Rec](https://blog.xlmy.net/) 和 [Sveltia CMS](https://blog.xlmy.net/admin/) 随同一份静态站部署。在线编辑写入公开仓库 `sxby0825/blog-Rec` 的 `main` 分支，也可以在本机直接编辑项目目录。网站阅读和登录页公开，写入权限由 GitHub 控制。
 
 ## 1. 日常写作
 
 ### 远程编辑
 
 1. 用有权直接写入 `main` 的账号打开 GitHub 的 **Settings → Developer settings → Personal access tokens → Fine-grained tokens**，创建短期令牌。资源所有者选 `sxby0825`，在 **Only select repositories** 中只选 `blog-Rec`。仓库权限只给 **Contents → Read and write**，保留自动附带的 **Metadata** 只读权限。
-2. 在可信设备核对地址为 `https://sxby0825.github.io/blog-Rec/admin/`。选 Sveltia 的 GitHub 访问令牌登录，把令牌仅填在内置登录框。站点未启用第三方 OAuth。不要把令牌存进站点、仓库、链接、聊天或截图。
+2. 在可信设备核对地址为 `https://blog.xlmy.net/admin/`，也可使用原独立入口 `https://sxby0825.github.io/blog-Rec/admin/`。选 Sveltia 的 GitHub 访问令牌登录，把令牌仅填在内置登录框。站点未启用第三方 OAuth。不要把令牌存进站点、仓库、链接、聊天或截图。
 3. 保存会提交到 `main`。开启 `DEPLOY_PAGES=true` 后，**Actions → Blog** 会自动测试、构建并部署。等待部署成功再刷新博客。草稿、未来和过期文章不在博客显示，**公开仓库中的源码、提交历史和附件仍可见**。
 4. 编辑后在用户菜单退出登录，确认回到登录页，清除剪贴板。不要在共享设备上保存登录状态。设备遗失、令牌泄露或不再需要时，在 GitHub 撤销令牌。
 5. 切回本机前查看 `git status`，先保留本地改动。在已跟踪 `origin/main` 的干净 `main` 分支执行 `git pull --ff-only`，有分叉时先处理差异。刷新本地后台后再编辑，避免用旧稿覆盖远端修改。
@@ -28,7 +28,7 @@ Sveltia CMS 与 Hugo 静态站一起部署。可以从 [Pages 后台](https://sx
 
 1. 站点名、简介和首页文案可在 `hugo.yaml` 修改。中文配置使用 `zh` 翻译、`zh-Hans-CN` 区域设置和中日韩文字计数。不要直接修改 `themes/PaperMod/`，样式和模板覆盖分别放在 `assets/css/extended/` 和 `layouts/`。
 2. 核对 `git status --short --untracked-files=all`。公开前检查源码、文档、草稿、截图与附件。只提交源码，排除令牌、环境文件、原稿、工具、依赖、主题下载目录、`static/admin/cms/` 和 `public/`。
-3. Pages 项目路径为 `/blog-Rec/`，使用 Pages 返回的完整地址。原有 `blog.xlmy.net` 仍为默认构建地址，保留 `xlmy.net` 导航和 DNS。迁移域名或子目录后重新构建。
+3. `blog.xlmy.net/` 已反向代理至 Pages 项目目录 `/blog-Rec/`。正式构建使用 `hugo.yaml` 的根地址，保留 `xlmy.net` 导航和 DNS。
 4. 将博客的站点根目录指向构建产物，勿将整个项目目录对外开放。
 
 ## 3. 选择一种发布方式
@@ -60,11 +60,11 @@ npm ci && npm run setup && npm test && npm run release
 `.github/workflows/site.yml` 默认只测试和试构建。主分支是 `main`，合并请求不会发布。使用其他平台时保持 `DEPLOY_PAGES` 未设置。
 
 1. 把检查过的源码提交推送到自己的仓库。在 Actions 的 **Blog** 工作流确认测试和试构建成功。仓库需允许 GitHub Actions。
-2. 若仓库支持 Pages，在 **Settings → Pages** 将发布来源设为 **GitHub Actions**。使用自定义域名时按平台指引配置 DNS 和 HTTPS。
+2. 在 **Settings → Pages** 将发布来源设为 **GitHub Actions**。此部署沿用现有反向代理。
 3. 在 **Settings → Secrets and variables → Actions → Variables** 添加仓库变量 `DEPLOY_PAGES`，值为 `true`。只在准备公开站点时启用。
-4. 在 **Actions → Blog → Run workflow** 选择 `main` 运行。工作流读取 Pages 实际地址，构建、检查并上传 `public/`。成功后按部署记录里的地址验收。以后推送到 `main` 会触发同样流程。
+4. 在 **Actions → Blog → Run workflow** 选择 `main` 运行。工作流确认 Pages 可用后执行 `npm run release`，检查并上传 `public/`。以后推送到 `main` 会触发同样流程。部署成功后在 `https://blog.xlmy.net/` 验收。
 
-删除该变量可以停止后续自动发布，已上线内容仍会保留。本机模拟项目路径时运行 `npm.cmd run release -- --baseURL https://sxby0825.github.io/blog-Rec/`。部署时保留整个 `public/admin/`，包括 `cms/assets/` 下的懒加载脚本、字体和 WebAssembly 文件。
+删除该变量可以停止后续自动发布，已上线内容仍会保留。旧 Pages 首页和文章通过 `layouts/_partials/extend_head.html` 跳转到博客域名，保留查询和锚点。后台保留独立入口和相对资源路径。
 
 ## 4. 发布后验收
 
@@ -73,7 +73,7 @@ npm ci && npm run setup && npm test && npm run release
 | 首页和中文文章 | HTTPS 正常，手机和桌面都能打开。刷新文章直达链接，图片、目录和主题切换正常 |
 | 导航和搜索 | 首页、归档、标签都在正确子目录。搜索已发布标题或正文能打开对应文章 |
 | 公开范围 | 检查首页、`index.json`、`index.xml` 和 `sitemap.xml`。草稿不出现，链接没有指向本机 |
-| 后台与错误页 | 在项目路径下核对 `admin/`、`admin/config.yml`、`admin/cms/editor.js` 返回 200，令牌登录入口可见，随机不存在的地址返回 404 |
+| 后台与错误页 | 核对 `/admin/`、`/admin/config.yml`、`/admin/cms/editor.js` 返回 200，令牌登录入口可见，文章预览指向博客根域名，随机不存在的地址返回 404 |
 | 旧版本 | 已下架页面和附件的旧链接不可访问。必要时清理托管平台缓存 |
 
 修正内容时编辑源文件并重新构建，直接改动 `public/` 会在下次构建时被覆盖。若误公开了有效凭据，立即撤销并更换，再检查源码历史、旧产物和缓存。

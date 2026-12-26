@@ -1,6 +1,6 @@
 # Blog Rec 发布检查
 
-**GitHub Pages 目标为 `https://sxby0825.github.io/blog-Rec/`，后台随博客部署。** 交付目录是 `public/`。本机默认构建地址仍为 `https://blog.xlmy.net/`，`xlmy.net` 继续提供导航。构建命令只生成本地文件，不改动服务器或 DNS。日常写作见[维护指南](operations.md)，原稿导入见 [README](../README.md)。
+**正式入口为 [Blog Rec](https://blog.xlmy.net/)，[后台](https://blog.xlmy.net/admin/) 随博客部署。** GitHub Pages 发布 `public/` 的内容，主域 `xlmy.net` 继续提供导航。构建命令只生成本地文件，不改动服务器或 DNS。日常写作见[维护指南](operations.md)，原稿导入见 [README](../README.md)。
 
 ## 1. 本次发布范围
 
@@ -36,18 +36,18 @@ Sveltia CMS 可通过浏览器读写本地 Markdown 和附件，也可通过 Git
 
 ## 3. 域名和托管
 
-- Pages 使用项目目录 `/blog-Rec/`。若改用独立子域名，使用 `blog.xlmy.net` 的独立站点目录，保留主域名的解析、导航页和站点目录。
+- 反向代理将 `https://blog.xlmy.net/` 映射到 GitHub Pages 的 `/blog-Rec/`。正式构建按域名根目录生成页面、资源和后台预览链接。
 - `hugo.yaml` 已指定博客地址。显式 `--baseURL` 的优先级最高，其次是环境变量 `HUGO_BASEURL`。两者都省略时使用配置文件。变更地址或子目录后重新构建。
 - `static/admin/config.yml` 指向 `sxby0825/blog-Rec` 的 `main` 分支。在线只接受 GitHub 访问令牌，令牌只授权此仓库的 Contents 读写。本地模式无需登录。退出和切换前同步见[维护指南](operations.md)。
 
 ## 4. 发布和验收
 
-首次安装执行 `npm.cmd ci` 和 `npm.cmd run setup`。在项目根目录模拟 Pages 发布时运行以下命令。省略 `--baseURL` 并且未设置 `HUGO_BASEURL` 时使用默认域名。
+首次安装执行 `npm.cmd ci` 和 `npm.cmd run setup`。在项目根目录清除当前终端的 `HUGO_BASEURL` 覆盖值后，用下列命令核对正式构建。
 
 ```powershell
 npm.cmd test
 if ($LASTEXITCODE -ne 0) { throw '测试失败，停止发布' }
-npm.cmd run release -- --baseURL https://sxby0825.github.io/blog-Rec/
+npm.cmd run release
 if ($LASTEXITCODE -ne 0) { throw '构建失败，请勿上传现有产物' }
 ```
 
@@ -60,7 +60,7 @@ if ($LASTEXITCODE -ne 0) { throw '构建失败，请勿上传现有产物' }
 | 条件 | 结果 |
 | --- | --- |
 | 拉取请求、手动运行选其他分支，或未启用发布变量 | 跳过读取 Pages 地址，用 `https://example.org/blog/` 试构建，不上传、不部署 |
-| `vars.DEPLOY_PAGES == 'true'`、`github.ref == 'refs/heads/main'` 且事件不是 `pull_request` | 读取 Pages 地址。读取成功后传入 `HUGO_BASEURL`，运行 `npm run release`。要求构建成功且地址非空才上传 `public/` |
+| `vars.DEPLOY_PAGES == 'true'`、`github.ref == 'refs/heads/main'` 且事件不是 `pull_request` | `configure-pages` 成功后执行 `npm run release`，沿用 `hugo.yaml` 的根地址。构建成功且 Pages 地址非空才上传 `public/` |
 | `build` 成功且 `pages_url` 非空，仍满足主分支与非拉取请求条件 | `deploy` 在 `github-pages` 环境运行，使用 `pages: write` 和 `id-token: write` 权限 |
 
 启用前先核对仓库权限、Actions、Pages 发布来源和环境保护规则。5 个外部动作都固定到 40 位提交号，逐一读取的 `action.yml` 与版本注释所指标签内容一致。关闭自动发布时移除变量并核对在运行的任务，已有线上版本会继续存在。详细操作见[维护指南](operations.md)。
@@ -68,7 +68,8 @@ if ($LASTEXITCODE -ne 0) { throw '构建失败，请勿上传现有产物' }
 ### 上线后验收
 
 1. 在正式 HTTPS 地址打开首页、文章直达链接、归档、标签、搜索和手机视图。检查 CSS、脚本、图片、目录定位、主题切换，确认路径前缀和大小写正确。
-2. 查看 canonical、Open Graph、RSS、站点地图和搜索索引。在 [Pages 后台](https://sxby0825.github.io/blog-Rec/admin/) 检查令牌登录入口、`config.yml`、`cms/editor.js` 和懒加载资源。检查文章预览保留 `/blog-Rec/` 前缀。随机不存在的路径和已下架资源应返回 404。
+2. 核对 CSS、搜索脚本、`/landscape.svg`、`/index.json`、中文文章配图、分页、RSS 和站点地图。内部链接不应含 `/blog-Rec/`。在[后台](https://blog.xlmy.net/admin/) 检查令牌登录入口和资源，文章预览应指向 `https://blog.xlmy.net/posts/…`。
+3. 检查旧 Pages 首页和文章跳转时保留查询和锚点，[旧后台](https://sxby0825.github.io/blog-Rec/admin/) 仍能独立加载。随机不存在的路径和已下架资源应返回 404。
 
 ## 5. 历史核对记录
 

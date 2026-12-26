@@ -1,0 +1,16 @@
+{{- if and hugo.IsProduction (eq site.BaseURL "https://blog.xlmy.net/") (ne .Kind "404") -}}
+<script>
+(() => {
+  const prefix = '/blog-Rec/';
+  if (location.origin !== 'https://sxby0825.github.io' || !location.pathname.startsWith(prefix)) return;
+  const path = location.pathname.slice(prefix.length - 1);
+  if (path === '/admin' || path.startsWith('/admin/')) return;
+
+  const target = new URL({{ site.BaseURL }});
+  target.pathname = path;
+  target.search = location.search;
+  target.hash = location.hash;
+  location.replace(target.href);
+})();
+</script>
+{{- end -}}
