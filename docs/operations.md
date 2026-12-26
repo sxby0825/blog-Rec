@@ -14,15 +14,15 @@
 
 ### 本地编辑
 
-- 新电脑从仓库根目录运行 `npm.cmd ci`、`npm.cmd run setup`。Node 版本见 `.nvmrc`。Linux 把 `npm.cmd` 换成 `npm`。安装需要联网，日常预览使用本地工具和已打包的 CMS。
+- 新电脑按[换机与部署指南](new-device.md)从 GitHub 克隆项目并安装依赖。日常预览使用本地工具和已打包的 CMS。
 - 在第一个终端执行 `npm.cmd run dev`。打开 [本地后台](http://localhost:1313/admin/)，在桌面版 Chrome 或 Edge 选择“使用本地仓库”，授权包含 `hugo.yaml` 的项目根目录。浏览器重启后可能需要重新授权。界面跟随浏览器语言，必要时在偏好设置里切换简体中文。
 - 新建文章默认是草稿。正文优先用 Markdown，图片选“条目资源”，保存后检查 `content/posts/文章目录/index.md` 和同目录图片。公用图片可以放 `static/uploads/`，**即使只在草稿中使用也会公开**。文件名大小写要与引用一致。
 - 在 [写作预览](http://localhost:1313/) 检查排版和图片。首次发布前确认标题、网址和日期。已发布文章尽量保持目录稳定，修改地址时用 Hugo 的 `aliases` 保留原链接。
 - 准备发布时关闭草稿，保存。在第二个终端执行 `npm.cmd run preview`，打开 [发布预览](http://localhost:1315/)。这里使用生产配置，含 [后台](http://localhost:1315/admin/)。按 `Ctrl+C` 停止对应预览。本地仓库模式只写文件，核对并推送修改后才会触发 Actions。
 - 想保留文章但暂时撤下时，打开文章的“草稿”开关并保存。删除时在列表勾选文章，点击“删除”并确认。下架后若本地预览仍能打开旧链接，在对应终端按 `Ctrl+C`，再重新运行该预览命令。线上撤下还需重新构建并同步删除旧文件。
-- 这次的 ZIP 是一次性交付文件。以后执行 `npm.cmd run release` 只更新 `public/`，每次发布都应使用本次生成的内容。
+- 也可以运行 `npm.cmd run hugo -- new content posts/my-first-note` 创建文章。把 `my-first-note` 换成新目录名，随后编辑 `content/posts/my-first-note/index.md`。
 
-站点以 `Asia/Shanghai` 解释本地日期。到达发布时间或过期时间后需要**重新构建和部署**，仅等待时钟变化不会更新线上静态文件。当前没有设置定时任务。原稿的预览与导入另见 [README](../README.md)，日常写作无需重复导入。
+站点以 `Asia/Shanghai` 解释本地日期。到达发布时间或过期时间后需要**重新构建和部署**，仅等待时钟变化不会更新线上静态文件。当前没有设置定时任务。原稿的核对与导入见本文第 6 节。
 
 ## 2. 第一次上线前
 
@@ -84,3 +84,34 @@ npm ci && npm run setup && npm test && npm run release
 - **升级依赖**时每次只动一组。Node 版本见 `.nvmrc`，npm 依赖和锁文件一起更新。升级 CMS 时同步核对 `static/admin/config.yml` 的 schema 版本，重新执行 `npm.cmd run setup`，并在新建的测试草稿上检查保存和图片路径。
 - **升级 Hugo 或 PaperMod**时更新 `scripts/setup.mjs` 的版本、提交号和对应校验值。单独备份并移走旧的 `.tools/hugo/` 或 `themes/PaperMod/` 后重装。不要清空整个 `.tools/`。工作流的第三方动作固定到提交号，升级时同时更新版本注释并复测。
 - **后台打不开**时核对项目路径和结尾的 `/admin/`，检查配置、脚本和懒加载资源请求。确认运行过 `npm.cmd run setup`，修改打包源码后重新运行 `npm.cmd run cms` 和构建。**文章未出现**时检查草稿、发布时间、过期时间、Actions 和缓存。**线上丢样式或图片**时检查 `baseURL`、子路径、文件名大小写及上传目录。
+
+## 6. 核对与导入旧文
+
+**仅在有本地原稿并且需要查漏或导入时使用。** `blogmd/` 保存旧稿，Git 会忽略它。Hugo 和后台读取 `content/posts/`。换机后可以直接编辑现有文章，日常写作无需导入。
+
+### 先核对，不改文章
+
+| PowerShell 命令 | 结果 |
+| --- | --- |
+| `npm.cmd run audit:notes` | 对照原稿与站内稿，报告写入 `.tools/notes-audit.json`。列出缺失文件、空正文、冲突、节选标题和未映射的子目录原稿 |
+| `npm.cmd run import:check` | 试算第一层 Markdown 文件的导入结果，查看 `.tools/import-report.json` 中的目标路径、本地图片、疑似 HTML 及日期来源 |
+| `npm.cmd run preview:notes` | 在临时副本里预览已有文章和新增草稿。打开[原稿预览](http://localhost:1314/)，查看后按 `Ctrl+C` 退出。修改源文件后需重启，勿编辑临时副本 |
+
+旧稿与站内稿的文字、标题和配图可能有差异。若有 `.tools/notes-baseline.json`，核对脚本也会标出相对基线的改动。文件匹配无法判断两版含义是否一致。旧电脑上的 `.tools/迁移核对.html` 可查看当时的逐篇对照，历史快照见[发布检查](release-readiness.md)。这些本机记录不随 Git 同步。
+
+已确认移除的四篇文章仍可能被报告为缺失，具体名单见[发布检查第 1 节](release-readiness.md)。`audit:notes` 遇到缺失会返回非零状态。核对新增差异即可，**批量执行 `npm.cmd run import` 会把已删除的旧稿重新建成草稿**。
+
+### 只导入选定的原稿
+
+把文件名替换成 `blogmd/` 第一层实际存在的 UTF-8 Markdown 文件名。先检查报告，确认目标路径无误后再写入。
+
+```powershell
+npm.cmd run import:check -- "原稿文件名.md"
+npm.cmd run import -- "原稿文件名.md"
+```
+
+- 脚本接受普通 Markdown、标准 YAML 头部和旧稿中省略开头 `---` 的写法。标题依次取元数据、一级标题、文件名。无时区的时间按东八区解释，缺少日期时使用文件修改时间。
+- 文件名生成文章目录名，保留中文，英文字母转小写，连续标点或空格转为短横线。已有同名目录（含空目录）或同名 `.md` 文件会跳过。批量导入遇到重名时会在写入前报错。
+- 新稿写入 `content/posts/目录名/index.md`，默认 `draft: true`。后续直接改站内稿，修改原稿不会自动同步。导入保留作者、描述、标签、分类和正文，不迁移旧主题布局。
+- 图片需自行复制到文章目录，检查相对路径和大小写。原始 HTML 默认不渲染，图片请写成 `![说明](图片名.png)`，HTML 示例请放入代码块。
+- 用 `npm.cmd run dev` 查看[本地归档](http://localhost:1313/archives/)，再运行 `npm.cmd test` 核对渲染和附件。提交前检查个人信息、示例凭据和图片授权。公开仓库中的草稿和附件也可见。

@@ -1,6 +1,6 @@
 # Blog Rec 发布检查
 
-**正式入口为 [Blog Rec](https://blog.xlmy.net/)，[后台](https://blog.xlmy.net/admin/) 随博客部署。** GitHub Pages 发布 `public/` 的内容，主域 `xlmy.net` 继续提供导航。构建命令只生成本地文件，不改动服务器或 DNS。日常写作见[维护指南](operations.md)，原稿导入见 [README](../README.md)。
+**正式入口为 [Blog Rec](https://blog.xlmy.net/)，[后台](https://blog.xlmy.net/admin/) 随博客部署。** GitHub Pages 发布 `public/` 的内容，主域 `xlmy.net` 继续提供导航。构建命令只生成本地文件，不改动服务器或 DNS。更换电脑见[换机与部署指南](new-device.md)，日常写作与原稿导入见[维护指南](operations.md)。
 
 ## 1. 本次发布范围
 
