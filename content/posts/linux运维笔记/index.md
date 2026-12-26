@@ -9,7 +9,7 @@ tags:
 categories: []
 ---
 
-做运维那段时间，我接触最多的是 CentOS 7。这篇笔记从网卡配置和系统救援写起，也记下了服务部署、性能排查、磁盘扩容和容器管理时用过的命令。
+做运维那段时间，我接触最多的是 CentOS 7。装系统、配网卡、搭服务时用到的命令，我都顺手记了下来。机器跑起来以后，查性能、扩磁盘和管容器的记录也收在这里。
 
 <!--more-->
 
@@ -17,9 +17,18 @@ categories: []
 
 后来 CentOS 7 停止维护，我也把 Rocky Linux 和红帽的发行版列入了备选。
 
+| 遇到的问题 | 可以从哪里查起 |
+| --- | --- |
+| 新机器接入网络 | [网卡配置](#普通网卡与绑定网卡)和[用户组](#用户与用户组) |
+| 系统起不来 | [安装与救援](#服务器安装与救援)，再分普通分区和 LVM |
+| 服务入口要切换 | [Nginx 和 Keepalived](#用-nginx-和-keepalived-做高可用)的主备地址 |
+| 网站变慢 | [带宽和进程](#带宽和进程)、[内存状态](#内存和进程状态)和 [CPU 采样](#用-perf-找出-cpu-时间花在哪里) |
+| 磁盘快满了 | [日志用量](#系统日志和磁盘用量)、[加盘](#挂载新磁盘扩容)和[已有卷扩容](#虚拟机和云环境下的-xfslvm-扩容) |
+| 找不到容器里的配置 | [中间件路径](#中间件配置路径)和[服务对应的 Pod](#从节点到服务) |
+
 > 这篇笔记跨了好几个系统版本。有些命令和中文备注写在同一行，不能整段复制执行。尤其是分区、格式化和修改启动项的记录，里面的设备名和路径只适用于当时的环境。
 
-[![运维技能图谱以 Linux 基础、服务搭建、系统管理、运维监控、脚本编程和云计算虚拟化为六个分支](operations-map.jpg)](operations-map.jpg)
+[![运维技能图谱左侧列 Linux 基础、服务搭建和系统管理，右侧列运维监控、脚本编程和云计算虚拟化](operations-map.jpg)](operations-map.jpg)
 
 *旧稿开头的技能图谱。 [旧稿原图](http://5b0988e595225.cdn.sohucs.com/images/20190314/5dca82d53165496d831b98a63f46a460.jpeg)*
 
@@ -28,6 +37,10 @@ categories: []
 ## Linux 环境配置
 
 ### 查看基础配置
+
+这一组可以分三段读。开头是硬件、内存和磁盘，中间是系统信息、校时和 Vim，后半段是 X11、定时任务、后台程序和 Cockpit。
+
+发行版信息和内核版本要分开看，`/etc/redhat-release` 记录的是发行版信息。X11 部分的 `systeamcal` 指的是 `systemctl`。后面的 Java 例子把输出写进了文件。
 
 ```bash
 lscpu 列cpu
@@ -80,6 +93,8 @@ systemctl enable --now  cockpit.socket
 
 ### MySQL 外部访问
 
+这段旧记录把本机登录、修改账户范围和授权写在一起。更新语句的引号没有闭合，示例的授权范围也很宽，不能当作通用的数据库访问配置。
+
 ```sql
 mysql -h 127.0.0.1 -u root -p    //登录mysql
 use mysql;
@@ -89,6 +104,8 @@ GRANT ALL PRIVILEGES ON *.* TO 'root'@'%'WITH GRANT OPTION;
 ```
 
 ### VNC 图形界面
+
+前半段是桌面和 VNC 服务，后半段才是中文显示设置。注释里夹着另一套包管理工具的写法。
 
 ```bash
 ##先安装图形化桌面环境
@@ -103,6 +120,8 @@ chmod +x ~/.vnc/xstartup
 ```
 
 ### 网络策略
+
+前两行看端口和网卡。`ethtool` 的 `-S` 用来看统计信息，和旁注的指示灯闪烁是两件事。往下是转发、防火墙、IPv6 和无线连接的不同场景。关闭防护、整体放行和只放行指定来源影响范围不同，不能混作一套策略。
 
 ```bash
 lsof -i:3128 ##查看3128端口
@@ -138,6 +157,8 @@ dhclient wlan0 #开启网卡dhcp服务
 
 ### 网络配置
 
+前几行是主机名、网卡和名称解析，后面几行来自不同环境的网络服务管理记录。文件路径和命令混排，路由选项前的横线也有排版问题。
+
 ```bash
 /etc/sysconfig/network  #主机名配置文件或hostnamectl set-hostname “主机名”
 ifconfig eth0  down   #down关闭 up启动 ip route与route -n查网关
@@ -163,7 +184,7 @@ export https_proxy
 source /etc/profile
 ```
 
-设置全局代理时，我编辑的是 `/etc/environment`。
+设置全局代理时，我编辑的是 `/etc/environment`。下面用的是另一组地址。读这个文件时要区分环境变量的键值对和 Shell 里的 `export` 语句。
 
 ```bash
 export http_proxy="http://192.168.0.32:1080/"
@@ -172,7 +193,7 @@ export https_proxy="http://192.168.0.32:1080/"
 
 ### 普通网卡与绑定网卡
 
-普通网卡的配置文件是 `/etc/sysconfig/network-scripts/ifcfg-ethx:x`。
+普通网卡这一段用的文件名是 `/etc/sysconfig/network-scripts/ifcfg-ethx:x`。前面记地址、网关和 DNS，末尾两行才是网卡作为绑定成员时的设置。
 
 ```bash
       DEVICE=ethx:x #网卡接口
@@ -193,7 +214,7 @@ export https_proxy="http://192.168.0.32:1080/"
       SLAVE=yes
 ```
 
-下面是虚拟网卡 `ifcfg-bond0` 的配置。
+再看虚拟网卡 `ifcfg-bond0`。成员网卡指向的主设备名，正好对应这里的设备名。例子中的 `mode=1` 是主备模式，一条链路工作，另一条备用。旁注里的“负载”容易让人误以为两条链路会同时分担流量。
 
 ```bash
 DEVICE=bond0
@@ -241,20 +262,22 @@ chown -R 用户名:用户组 文件名 #分用户组R递归
 
 ## 服务器安装与救援
 
+这几条是我维护自己机器时的记录。先分清是本机账户、已装系统，还是安装介质出了问题。菜单文字和设备编号沿用当时的写法。
+
 - **忘记本机密码时**，在启动菜单按 `e`，在 Linux 启动行末尾加上 `init=/bin/sh`，把 `ro` 改为 `rw`，再按 `Ctrl+X`。启动并更改密码后，我用 `touch /.autorelabel` 处理 SELinux 重新标记。
 - **误删系统文件时**，我会用镜像进入救援模式。挂载光盘后，当时记下的路径是 `Trou3 → Re2 救援 → 1 → chroot /mnt/sysimage`。也可以通过 LiveCD 挂载原磁盘排查。
 - **安装程序找不到镜像时**，在安装界面按 `e` 或 `Tab`，检查 `vmlinuz initrd=initrd.img inst.stage2=hd:/dev/sdb4 quiet`。把 `hd:` 后的路径改成实际的镜像挂载目录，用 `ls /dev` 查看设备，也可以用 U 盘的卷标 `LABEL=CENTOS7`，再按 `Ctrl+X`。
 
 ### 用 LiveCD 挂载磁盘
 
-我用过 Veket 和 Ubuntu。挂载 ISO 后，普通分区可以按下面的记录处理。
+我用过 Veket 和 Ubuntu。挂载 ISO 后，先看原系统的分区布局。普通分区的例子里，挂载对象是磁盘上的第一个分区。
 
 ```sh
 fdisk -l ##查看原系统分区
 mount /dev/sda1 /mnt/system #挂载分区
 ```
 
-LVM 的挂载方式如下。
+如果原系统用的是 LVM，要先识别卷组和逻辑卷。下面挂到同一目录的对象换成了根逻辑卷。
 
 ```sh
 modprobe dm-mod #加载LVM模块
@@ -285,6 +308,8 @@ sync #做了操作记得写入磁盘
 
 有些服务器可以直接在 BIOS 中配置阵列。老机器上我用过 `Ctrl+R` 进入阵列卡界面，当时记的菜单顺序是 `F2 → clear → create → advanced → Diskcache`，创建后选择阵列，再进 `initialization → fast lnit`。
 
+菜单名沿用旧机器上的速记。清除和初始化都可能影响已有数据，不能照着这串菜单处理在用的阵列。
+
 ## 桌面系统与开发环境
 
 当时我的主力系统是 deepin。软件和驱动安装起来方便，软件包和源也好管理。界面用起来顺手，我能把更多时间花在工作上。
@@ -303,7 +328,7 @@ deb [by-hash=force] https://mirrors.tuna.tsinghua.edu.cn/deepin panda main contr
  deb http://mirrors.tuna.tsinghua.edu.cn/kali kali-rolling main contrib non-free
 ```
 
-以 Python 为例，记录不同版本之间的切换方式。
+下面以 Python 为例。这里改动的是系统默认入口，涉及删除和重建链接，影响范围不止一个项目。
 
 ```bash
 python                             # 查看当前系统默认python2版本
@@ -321,6 +346,8 @@ python                             # 查看当前系统默认python3版本
 
 ### Git 基础环境
 
+第一段记的是提交身份和 SSH 连接。用户名、邮箱对应提交记录，公钥和连接测试对应远程访问。
+
 ```bash
 绑定用户：
 git config --global user.name "xxx"
@@ -334,7 +361,7 @@ ssh-keygen -t rsa -C "your_email@youremail.com"
 ssh -T git@github.com
 ```
 
-把本地项目上传到 GitHub。
+接下来是把本地项目传到 GitHub 的记录。中间穿插了一条带代理的克隆示例，后面几种下载地址也是分别举例，和新建仓库的步骤要分开读。
 
 ```bash
 mkdir demo
@@ -361,6 +388,8 @@ git branch //列出，-d删除
 
 ### 安装 Java 和 Python
 
+开头两行安装 Java 运行和开发环境。接下来的 Python 3.7.4 摘录从依赖写到编译，中间省去了源码解包、进入目录等衔接。末行是指定软件源的参数。
+
 ```bash
 sudo apt-get install default-jre  //jre安装
 sudo apt-get install default-jdk  //jdk安装
@@ -378,6 +407,8 @@ pip install docker-compose
 ```
 
 ### 安装 Docker
+
+Debian 的软件源、CentOS 的安装记录和启动报错后的处理混在了同一段。开头有特殊横线，重定向符和文件名也被隔开。结尾两行另记容器更新，和安装步骤分开看。
 
 ```bash
 curl -fsSL https://download.docker.com/linux/debian/gpg | sudo apt-key add –
@@ -401,6 +432,8 @@ docker-compose pull && docker-compose up -d
 ```
 
 ### 开发环境里的常用操作
+
+我喜欢把 Web 开发环境放在虚拟机里。既能让桌面系统清爽一些，也方便在环境出问题时恢复镜像。下面第一段是这套搭法，第二段说的是小程序和前端调试。
 
 ```bash
 jetbrains系列的软件一套安装好，vim用不惯的用submit，web开发环境建议安装在一个虚拟的centos不需要gui，而且跟线上生产环境也更为接近。如果安装再主系统这会让它变得臃肿并且复杂，而且一旦发生灾难性故障，环境也是分分钟挂掉，关键问题是环境经常会出各种神奇的问题，解决起来浪费大量的时间。虚拟机中配置好环境在设置一个镜像备份出现问题的时候就可以直接恢复了。后期通过jetbrains全家桶SSH与SFTP的连接就可以高效的进行开发了。
@@ -429,7 +462,7 @@ jetbrains系列的软件一套安装好，vim用不惯的用submit，web开发�
 
 ### 服务和网络管理
 
-用 `systemctl` 管理服务。
+用 `systemctl` 管服务时，我把查看状态、立即启停、开机是否启动分开记。下面开头几行只列了子命令。
 
 ```
  status #查状态
@@ -445,13 +478,13 @@ setterm                 ##文本界面设定color
 
 ```
 
-使用 `service` 时，我记了下面这些选项。
+使用 `service` 时，查看各项服务状态的选项是 `--status-all`。下面的写法把横线和空格混在了一起。
 
 ```
 service –status -all 
 ```
 
-用 `nmcli` 管理网络。
+用 `nmcli` 管理网络。先看连接名，再对照两块网卡各自的地址。`192.168.229.143` 属于私有地址范围，`1.1.1.1` 不在私有地址范围内。两行旁边的 Public 和 Private 标注容易让人读反。
 
 ```sh
 nmcli con show  #查网卡
@@ -480,7 +513,12 @@ nmcli con show
 
 ### 用 Nginx 和 Keepalived 做高可用
 
-我考虑过两种搭法。一种是用两台机器运行 HAProxy 和 Keepalived，后面再接两台 Nginx 服务器。另一种是只用两台机器，每台都运行 Nginx 和 Keepalived。我试过第二种，这里留一份[部署参考](https://cloud.tencent.com/developer/article/1923720)。
+我考虑过两种搭法。
+
+- 两台机器跑 HAProxy 和 Keepalived，后面再接两台 Nginx 服务器。
+- 只用两台机器，每台都跑 Nginx 和 Keepalived。
+
+我试过第二种，这里留一份[部署参考](https://cloud.tencent.com/developer/article/1923720)。安装部分先记软件包，再记离线编译。自启动那行用竖线连了两种写法，不能当作一条完整指令。
 
 ```sh
 yum install -y keepalived  #安装keepalived 离线如下
@@ -545,7 +583,7 @@ vrrp_instance VI_1 {
 }
 ```
 
-备用节点（BACKUP）的地址是 `192.168.50.134`。
+备用节点（BACKUP）的地址是 `192.168.50.134`。对着主节点看，两边的虚拟路由编号相同，网卡名和优先级却各有各的值。
 
 ```sh
 # vi /etc/keepalived/keepalived.conf
@@ -580,6 +618,8 @@ vrrp_instance VI_1 {
 
 我把检测脚本放在 `/etc/keepalived/nginx_check.sh`，并在 `keepalived.conf` 中引用它。脚本发现 Nginx 停止后先尝试启动。如果仍然起不来，就结束本机的 Keepalived 进程，让虚拟 IP 切换到备用节点。
 
+下面两次统计进程时，选项前的横线写法不一致。图里展示的是预期的接管关系。
+
 ```sh
 # vi /etc/keepalived/nginx_check.sh
 #!/bin/bash
@@ -594,6 +634,8 @@ fi
 ```
 
 ### ProxySQL 配置
+
+这段以已有主从库和 ProxySQL 为前提。写组编号是 1，读组编号是 0。先对照组号和服务器，再看监控记录、用户和查询规则。示例里两条规则的匹配范围有重叠，不能只按写在纸上的先后推断分流结果。授权和口令也只作旧例保留。
 
 ```shell
 ##前置条件需要安装mysql服务端与proxysql并配置好读写分离
@@ -641,7 +683,7 @@ save mysql query rules to disk
 
 做 BI 分析时，我接触过 FineBI 和 Power BI。存储方面有 MinIO（S3）、Samba、NAS 和 SAN，我也接触过 Windows 上的 iSCSI 部署。
 
-> 下面是 Linux 连接共享存储的旧记录。注释里的服务器地址与命令中的地址不一致，末尾还涉及重新分区和格式化。这里保留原记录，不能直接套用。
+> 这是 Linux 连接共享存储的旧记录。开头假设的服务器地址和连接命令里的地址不同。末尾刚建完分区，格式化目标却写成了整盘。两处都不能直接套用。
 
 ```bash
 ##假设已配置好共享存储服务器，IP为10.211.55.18。
@@ -666,6 +708,8 @@ mkfs.xfs /dev/sdc##后续格式化然后挂载就行
 部署 PHP 或 Java 环境时，我还用过支持离线安装的 [OneinStack](https://oneinstack.com/)。
 
 ### 服务器初始化配置
+
+开头是 CentOS 7 软件源和缓存，中间是常用依赖，后半段以 Oracle 12c 为例记离线包。注释里的 npm 和实际的 RPM 包混在了一起，包名占位符也有拼写问题。末行会忽略依赖并强制安装，尤其要留意目标系统是否匹配。
 
 ```bash
 #安装下载yum源
@@ -701,12 +745,16 @@ rpm -Uvh *.rpm --nodeps --force
 
 ### 本地 YUM 源
 
+这里仅摘了挂载镜像和重建缓存的部分，软件源指向哪个目录没有写在这两行里。
+
 ```shell
 mount -o loop /tmp/image.iso /mnt/cdrom #-o loop 吧镜像当做磁盘挂载
 yum clean all && yum makecache #清除与重建缓存
 ```
 
 ### 用 NFS 共享局域网目录
+
+前面是服务器导出目录，后面是客户端查询和挂载。原例的导出目录和挂载时的远端路径不同，要分开核对。
 
 ```shell
 yum install nfs-utils
@@ -717,6 +765,8 @@ mount <nfs服务器>:/opt/ky01 /mnt/cdrom#客户端挂载nfs最后和上面一�
 ```
 
 ### Nginx 配置模板
+
+先看两个监听端口。80 端口把请求转到 HTTPS，443 端口处理证书、日志和反向代理。后端地址是占位符，片段中也没给出 `$connection_upgrade` 的定义。
 
 ```nginx
 # =========================================================
@@ -782,7 +832,9 @@ server {
 
 ### 带宽和进程
 
-我用 iftop 看网络带宽。当时在 CentOS 上是从[项目网站](http://www.ex-parrot.com/~pdw/iftop/)下载源码包，再用 make 编译。
+如果是带宽突然占满，先看哪块网卡上有流量。如果要找出哪个程序在占用资源，再对着进程列表和端口看。
+
+我用 iftop 看网络带宽。当时在 CentOS 上是从[项目网站](http://www.ex-parrot.com/~pdw/iftop/)下载源码包，再用 make 编译。末行的网卡名写作 `etho`，网段选项之后也没有写具体范围。
 
 ```
 yum install flex byacc  libpcap ncurses ncurses-devel libpcap-devel
@@ -817,7 +869,7 @@ top ##-p pid 筛选进程 M 内存占比排序、C显示路径、P cup占比排�
 
 ```
 
-排查时，我会把进程、文件、权限和启动项放在一起核对。下面几行混有中文备注，不能整段执行。
+排查时，我会把进程、文件、权限和启动项放在一起核对。这里既有只读检查，也有停止进程、改权限和删除文件的速记。末尾关于删除父目录的文字有歧义，尤其不能据此删除系统目录。
 
 ```text
 kill -STOP 先尝试停止进程
@@ -839,7 +891,7 @@ ls -l  /etc/init.d   查看启动项
 
 ### 用 tcpdump 分析网络流量
 
-先抓取数据包。
+在自己维护的网络里排查时，先看抓取的是哪块网卡、哪一类流量。
 
 ```
 c捕获多少包，nn显示端口，i指定网卡，dst到，and拼接， src指定ip。
@@ -847,7 +899,7 @@ tcpdump -c 10 -nn -i eth0 tcp dst port 22  #
 tcpdump -c 10 -nn -i eth0 icmp and src 192.168.100.62
 ```
 
-再解包查看。
+再看包里的具体内容。下面的例子仍是一次抓取，没有指定要读取的抓包文件。
 
 ```
 -XX：输出包的头部数据	
@@ -855,7 +907,7 @@ tcpdump -c 2 -q -XX -vvv -nn -i eth0 tcp dst port 22
 
 ```
 
-需要跟踪最近 10 条抓包信息时，我用下面的命令。
+下面记的是从文件末尾 10 行开始跟踪新增内容。这里按文本行计数，一行不一定对应一个数据包。
 
 ```
 tail -10f /文件名 
@@ -863,7 +915,7 @@ tail -10f /文件名
 
 ### 内存和进程状态
 
-把 `ps` 和其他命令组合起来看。
+下面两行都从 `ps` 输出里筛选记录。第一行按内存占用排序取第一条。第二行带有粘连的选项和弯引号，取的还是父进程编号。它可能误伤父进程，不能当作清理僵尸进程的通用办法。
 
 ```shell
     ps -aux| grep -v "USER" |sort -n -r -k 4 |awk 'NR==1{ print $0}' #查看内存占用最大的进程
@@ -883,6 +935,8 @@ tail -10f /文件名
 | `X` | 进程已死亡 |
 | `Z` | 僵尸进程。进程已经终止，仍在等待父进程回收 |
 
+看完主状态，再看紧跟着的小写字母或符号。比如大写 S 说的是睡眠状态，小写 s 另有含义，表示会话首进程。
+
 | 附加标记 | 含义 |
 | --- | --- |
 | `<` | 优先级较高 |
@@ -896,7 +950,7 @@ tail -10f /文件名
 
 用 `free -m` 查看内存占用。`vmstat x` 里的 `x` 表示每隔多少秒更新一次数据。
 
-下面是我记录的内存释放操作。
+下面三种取值对应不同的缓存范围，最后一种合并了前两种。读到这里，要分清文件缓存和进程占用的内存。
 
 ```bash 
 sync     #先将内存刷出，避免数据丢失
@@ -905,7 +959,7 @@ echo 2 > /proc/sys/vm/drop_caches #释放dentry和inode
 echo 3 > /proc/sys/vm/drop_caches #释放pagecache、dentry和inode
 ```
 
-下面记的是用 nohup 运行 Shell 命令的例子。
+再看两个用 nohup 运行 Shell 命令的例子。避免挂断和转到后台是两件事，第一行没有单独写出后台运行标记。
 
 ```bash
 nohup wget site.com/file.zip  //该指令表示不做挂断操作，后台下载
@@ -915,6 +969,8 @@ nohup ping -c 10 baidu.com  //会在同一个目录下生成一个名称为 nohu
 ### 用 perf 找出 CPU 时间花在哪里
 
 CPU 占用过高时，我一般先用 `top` 或 `htop` 找出占用最高的进程。要弄清这个进程把时间花在哪个函数上，还得看调用栈。下面是用 `perf` 采集堆栈的记录。
+
+开头注释用 30 秒解释采样时长。下面两条实际记录分别是 120 秒和 60 秒，前一条看系统调用，后一条采指定进程的调用栈。
 
 ```shell
 ##perf record表示记录，-F 99表示每秒99次，-p 25633是进程号 -a全部，-g表示记录调用栈，sleep 30则是持续30秒，参数信息可以视情况调整，-e是使用内置模块分析。生成的数据采集文件在当前目录下，名称为perf.data
@@ -950,7 +1006,7 @@ perf script | ../FlameGraph/stackcollapse-perf.pl  | ../FlameGraph/flamegraph.pl
 
 ### 文本处理
 
-处理项目中的文本时，我经常会用到下面这组命令。
+处理项目里的文字，我经常要查找、替换和统计。下面两条 `find` 把普通文件和目录两种类型条件同时加在同一对象上，和注释里想找出含指定文字的文件不一致。
 
 ```sh
 grep -rn "内容"  查找文本.txt  #r操作目录n显示行数,通常与管道符一起使用快速检索输出内容
@@ -962,7 +1018,7 @@ wc #查看行数，字节，字数
 
 ### 文件同步和备份
 
-我常用 Syncthing 和 FreeFileSync 做跨平台备份，也会用到 FTP 和历史版本功能。下面是 `rsync` 的传输记录。
+我常用 Syncthing 和 FreeFileSync 做跨平台备份，也会用到 FTP 和历史版本功能。下面是 `rsync` 的传输记录。第二行列了多个路径，还带有删除选项，不能只看“反向同步”几个字就调换目录。
 
 ```sh
 rsync -av  /home/o1/oracle_da/ o2@10.2.0.5:/home/o2/oracle_da  --progress #同步文件夹不需要一致，最后--是看进度
@@ -972,7 +1028,7 @@ scp  o2/* o1@10.2.0.4:/home/o1/ #scp同样也可以传输 -r带目录
 
 ### 磁盘管理
 
-先记下 `ln` 的用法。
+先记下 `ln` 的用法。两行指向同一目录，链接放置的位置不同。创建符号链接用 `-s`，下面的横线是排版字符。
 
 ```bash
 ln –s  /var/www/test  test \\当前路径创建test 引向/var/www/test 文件夹 
@@ -986,7 +1042,7 @@ iostat 2 1  #2=频率 1=次数 -X详细
 iotop #类似top
 ```
 
-刷新磁盘信息。
+下面是刷新磁盘信息的记录。先看主机编号，再看设备编号。中间列出的两串编号是当时的返回结果。
 
 ```bash
 ls /sys/class/scsi_host
@@ -1009,7 +1065,7 @@ ls /sys/class/scsi_device
 
 ### 挂载新磁盘扩容
 
-我会先查看新磁盘的路径，再把分区挂载到要扩容的目录。
+这段记的是给目录挂一块新盘。先看新磁盘的路径，后面创建分区时还会用到这个设备名。
 
 ```
 fdisk -l  //分区/查看分区
@@ -1018,7 +1074,7 @@ fdisk /dev/sdc //这里写上一步的磁盘路径
 
 交互时输入 `n` 并回车，新建一个分区。再输入 `p` 并回车，选择主分区。输入 `m` 可以查看帮助。我当时沿用后续默认值，最后用 `w` 保存。这个例子创建的是第一个分区，后续格式化的设备是 `/dev/sdc1`。
 
-格式化并挂载分区。
+**这里的格式化和挂载记录不能连用。** 格式化写的是 XFS，挂载命令指向 `/Ddata`，而创建目录和永久挂载条目写的是 `/home`，文件系统又写成了 ext3。
 
 ```shell
 mkfs.xfs  /dev/sdc1           #格式化分区 -f强制
@@ -1034,7 +1090,7 @@ vim /etc/fstab                #挂载永久生效 ext3 ext4  xfs  1 1
 mount -a   #刷新挂载
 ```
 
-如果要删除分区，记得一并检查 `/etc/fstab`，移除之前写入的永久挂载信息。
+如果要删除分区，记得一并检查 `/etc/fstab`，移除之前写入的永久挂载信息。下例把分区路径也写在了分区工具后面，交互记录末尾还多出一次删除选择，不能据此确定操作对象。
 
 ```
 umount -v /dev/sdc1    #卸载磁盘
@@ -1047,7 +1103,7 @@ d
 
 ### 虚拟机和云环境下的 XFS、LVM 扩容
 
-第一份记录以已有的第二个分区为例。末尾分别列出了 XFS 和 ext4 的扩容命令，两行适用于不同的文件系统。
+这里把磁盘分区、LVM 物理卷、逻辑卷和文件系统分开看。第一份记录用的是已有的第二个分区，没有展开调整分区大小的过程。末尾两行分别适用于 XFS 和 ext4，只看与文件系统相符的那一行。
 
 ```sh
 lsblk#查分区
@@ -1058,7 +1114,7 @@ xfs_growfs /  #扩展到XFS更目录系统
 resize2fs /dev/mapper/rl-root #扩展到EXT4更目录系统
 ```
 
-我更常用第二种做法。这个例子用的是第五个分区，和上面的设备名不同。
+我更常用第二种做法。这个例子要看第五个分区，先确认它的大小变化，再看物理卷和逻辑卷。最后一行带了调整文件系统的选项，用到这里，要先看文件系统的实际大小。
 
 ```bash
 lsblk #查分区
@@ -1068,7 +1124,7 @@ pvresize /dev/sda5# 扩容 LVM 物理卷
 lvextend -l +100%FREE /dev/mapper/rl-root -r #扩容LV逻辑卷 扩展xfs和ext4和上面一致
 ```
 
-也可以增加磁盘来扩展 LVM。
+另一个场景是增加一块磁盘来扩展 LVM。下面把格式化和创建物理卷写在了同一分区上，前后用途冲突，有覆盖数据的风险。这一段只用来辨认新盘、卷组和逻辑卷的关系。
 
 ```bash
 fdisk  /dev/sdb #初始化新盘分区-n p 1 w
@@ -1094,13 +1150,13 @@ xfs_growfs /dev/mapper/centos-root #同步到系统
     diff -r webdir webdir_bak 
 ```
 
-再用 `find` 按时间和文件类型缩小范围。当时记下的两个时间参数是 `mtime` 和 `ctime`。
+再用 `find` 按时间和文件类型缩小范围。当时记下的两个时间参数是 `mtime` 和 `ctime`。下例只写了前者，文件名模式前缺少匹配条件。
 
 ```text
     find /var/www/html -mtime +0 "*.jsp"
 ```
 
-接着检查启动项。
+接着查启动项。前面几行列出要核对的位置，最后一行会写入配置，和查看已有内容的操作分开读。
 
 ```bash
 cat /etc/rc.local            排查rc.local文件中 开启后启动需确保文件有 +x 权限且带有 #!/bin/bash 头
@@ -1141,7 +1197,7 @@ export LANG="zh_CN.UTF-8"#中文
 vim /etc/locale.conf  ###编辑配置文件然后more永久更 改update-locale LANG=zh_CN.UTF-8
 ```
 
-如果用 `rm` 删除的文件仍在使用，可以尝试找回。要恢复多个目录时，我也记下了 extundelete。
+用 `rm` 删除的文件如果还被进程打开，有时能尝试找回。下面的筛选词为空，目录切换和列文件也连成了管道，不能据此断定已经定位到目标。要恢复多个目录时，我还记下了 extundelete。
 
 ```shell
 lsof |grep "" #查看谁再使用文件记住id
@@ -1157,7 +1213,7 @@ cd /proc/$id/fd |ls -l #定位文件然后用cp 序列号拿出文件
 	journalctl --disk-usage 
 ```
 
-这组记录分别把日志保留时间限制为两天，把空间上限设为 500 MB。
+这两行记的是清理已有的归档日志，一行按两天算，一行按 500 MB 算。要让限制长期生效，还得看下面的配置文件。
 
 ``` 
 journalctl --vacuum-time=2d  
@@ -1165,7 +1221,7 @@ journalctl --vacuum-time=2d
 journalctl --vacuum-size=500M
 ```
 
-持久化配置写入 `/etc/systemd/journald.conf`。
+持久化配置写入 `/etc/systemd/journald.conf`。这里另举了 16M 的例子。
 
 ```text
 	SystemMaxUse=16M
@@ -1187,7 +1243,7 @@ journalctl --vacuum-size=500M
 
 ### MySQL 日志
 
-我用 mycli 做命令补全。
+我用 mycli 做命令补全。这里第一行把基本信息导出到文件，后面三行分别查错误日志、慢查询日志和通用日志的位置。
 
 ```
 基本信息导出: mysql -uroot -p -S /opt/data/mysql.sock  -e "\s;show global variables;" > /tmp/msyql_baseinfo.txt
@@ -1212,7 +1268,7 @@ SET GLOBAL log_output = 'FILE'; SET GLOBAL general_log = 'OFF';  //日志关闭
 
 ### Nginx 日志
 
-我一般先看 `/usr/local/nginx/logs/`、`/var/log/nginx` 和 `/www` 下面的目录。
+我一般先看 `/usr/local/nginx/logs/`、`/var/log/nginx` 和 `/www` 下面的目录。这三行依次统计来源地址、指定地址访问的路径和响应状态。列号对应的是示例里的日志格式。
 
 ```
 cat access.log | awk '{print $1}'|sort |uniq -c |sort -n -k 1 -r|more #ip访问量统计
@@ -1222,7 +1278,9 @@ cat access.log|awk '{print $9}' |sort|uniq -c |more ##打印响应
 
 ### 控制服务器的出站流量
 
-有些个人服务器按流量计费。为了避免流量异常或 DDoS 造成额外开销，我记下了一个应急脚本，定时检查出站流量。累计超过 1 TB 时，脚本会重置计数并关机。
+有些个人服务器按流量计费。为了避免流量异常或 DDoS 造成额外开销，我记下了一个定时检查出站流量的应急脚本，原意是累计超过 1 TB 时重置计数并关机。
+
+**脚本里有实际的关机操作。** 取数时去掉了单位，再把数值统一放大。输出字段和计量单位一旦不同，判断就可能偏离 1 TB，不能把这个阈值当作已经验证过的计费上限。
 
 ```bash
 #!/bin/bash
@@ -1255,7 +1313,7 @@ fi
 0 0 1 * * vnstat --delete --force && vnstat --create
 ```
 
-下面是开机自启动服务的设置。
+定时检查和开机运行是两件事。下面改用服务来记录开机启动的设置，脚本路径留的是占位符。
 
 ```bash
 sudo nano /etc/systemd/system/start_script.service   ##创建一个定时服务start_script
@@ -1332,7 +1390,7 @@ Start-AzVM -Name $VmName -ResourceGroupName $ResourceGroupName
 
 ### 中间件配置路径
 
-进容器排查问题时，记得常用中间件的配置路径能省不少时间。有些环境用 Nacos 统一管理配置，另一些环境还得自己找文件。
+进容器排查问题时，我会先分清配置是交给 Nacos 统一管理，还是保存在容器里的文件中。下面按中间件列出常用位置，同一行可能同时列出配置文件、数据目录和日志目录。
 
 ```bash
 MySQL:/etc/my.cnf /var/lib/mysql
@@ -1369,7 +1427,7 @@ Keepalived:/etc/keepalived/keepalived.conf
 
 ### Kubernetes 基础
 
-我学习时主要对照 [Kuboard 文档](https://kuboard.cn/learning/k8s-basics/kubernetes-basics.html#%E5%AD%A6%E4%B9%A0%E7%9B%AE%E6%A0%87)和[尚硅谷的视频](https://www.bilibili.com/video/BV13Q4y1C7hS)。以下是当时查资源、读日志和编辑服务的记录。
+我学习时主要对照 [Kuboard 文档](https://kuboard.cn/learning/k8s-basics/kubernetes-basics.html#%E5%AD%A6%E4%B9%A0%E7%9B%AE%E6%A0%87)和[尚硅谷的视频](https://www.bilibili.com/video/BV13Q4y1C7hS)。下面从查资源、读日志写到编辑服务。“所有”和“全局”是当时的简写，读结果还要看查询所在的命名空间和资源类型。
 
 ```text
 加 "-o wide" 查看的更加详细 
@@ -1421,7 +1479,13 @@ Pod 里可以有一个或多个容器。它们共享 Pod 的 IP 地址和存储�
 
 ### 从一个副本到多个副本
 
-假设一开始只有一个处理网页请求的 Pod，后来想让三个副本一起工作。我会把期望的副本数、已经启动的数量和已经准备好接收请求的数量分开看。三个副本都创建了，可能还只有两个准备好。缩回去以后，再核对剩下的副本和 Service 选中的对象。这里和前面扩磁盘说的“扩容”是两件事。
+假设一开始只有一个处理网页请求的 Pod，后来想让三个副本一起工作。我会分开核对三件事。
+
+1. 配置里期望几个副本？
+2. 已经启动了几个？
+3. 其中几个准备好接收请求了？
+
+三个副本都创建了，可能还只有两个准备好。缩回去以后，再核对剩下的副本和 Service 选中的对象。这里说的“扩容”是调整副本数，和前面扩磁盘的含义不同。
 
 [集群基础](https://kubernetes.io/zh-cn/docs/tutorials/kubernetes-basics/create-cluster/cluster-intro/)和[应用扩缩容](https://kubernetes.io/zh-cn/docs/tutorials/kubernetes-basics/scale/scale-intro/)里的示意可以配合这一节看。
 

@@ -8,13 +8,19 @@ tags:
 categories: []
 ---
 
-练习 Laravel 时，我从博客后台的文章分类入手。一个分类既要能增删改，又要能调整顺序、设置父子关系，正好可以把控制器、模板和表单验证串起来。
+我练习 Laravel 时，从博客后台的文章分类入手。改一个分类，要回填它的上级。删掉一个分类，还得想好下面的子分类放到哪里。把新增、删除、修改和排序连起来看，控制器、模板和表单验证也就串起来了。
 
 <!--more-->
 
 ## 在控制器里维护分类
 
+下面几段都来自当时的后台练习。新增、排序和删除文章分别借用了不同的模型，读的时候可以先看每段接收哪个字段、最后把结果交给谁。
+
 ### 新增分类
+
+先看新增表单怎样处理。`store()` 去掉 `_token` 和 `art_img`，补上时间戳，再把数据交给 `Word::create($Input)`。写入成功就跳到 `list`。
+
+这一段用的是 Word 和文章字段，后面删改分类用的是 Cate。这里只能看出新增时怎样整理输入，分类本身写进哪个模型，还得回到当时的项目核对。
 
 ```php
 public function store()
@@ -37,6 +43,8 @@ public function store()
 
 ### 删除分类
 
+我先按 `cate_id` 删除选中的分类。只有删除成功，才会去找父编号等于这个编号的记录，把它们的 `cate_pid` 改为 `0`。
+
 ```php
     public function show($cate_id)
     {
@@ -51,7 +59,13 @@ public function store()
     }
 ```
 
+[![删除分类前后，直属子分类升到顶级，下一层仍归原来的父分类](category-parent.svg)](category-parent.svg)
+
+图里删掉的是甲。乙、丙原先都挂在甲下面，现在一起升到顶级。丁的父分类一直是乙，所以这次更新不会改动丁。要是删除本身失败，代码里弹出的提示却是“修改分类失败”。
+
 ### 修改分类
+
+修改时，传给方法的分类编号用来定位记录。表单里的 `_token`、`_method` 和 `sort` 不参与这次更新，排序单独处理。
 
 ```php
    public function update($cate_id)
@@ -69,13 +83,13 @@ public function store()
 
 ## 调整排序
 
-处理排序时，我先声明 POST 路由。下面这个例子用的是导航项，修改输入框的值后，`onchange` 事件就会触发 `changeOrder`。
+我先声明 POST 路由，再把排序输入框和导航项的编号关联起来。这里换用导航举例。改动输入框的值后，`onchange` 事件触发 `changeOrder`。
 
 ```html
       <input type="text" onchange="changeOrder(this,{{$v->nav_id}})" value="{{$v->nav_order}}">
 ```
 
-当时项目里还引入了 Uploadify。这里用 JavaScript 异步提交排序数据。
+当时项目里还引入了 Uploadify。这里实际提交排序的是 JavaScript 里的 `$.post`，一起传过去的有令牌、导航编号和新的排序值。
 
 ```javascript
     function changeOrder(obj,nav_id){	
@@ -90,7 +104,7 @@ public function store()
     }
 ```
 
-控制器收到请求后，再处理排序。
+控制器按编号找到导航项，写入排序值，再把状态和提示文字返回给上面的回调。前端用状态值区分成功和失败。
 
 ```php
  public function changeOrder()
@@ -116,7 +130,7 @@ public function store()
 
 ## 把数据传给前台
 
-先排序、分页，再把结果传到模板。
+列表页按文章编号倒序排列，再把结果以 `Word` 这个名字交给 `admin.list`。注释写的是每页 10 条，实际调用 `paginate(1)`，所以每页只取 1 条。
 
 ```php
   	//用orderBy通过ID排倒叙，并用paginate向页面输入10条信息用 调用links方法显示分页信息
@@ -126,6 +140,8 @@ public function store()
 ```
 
 ### 在模板里显示数据
+
+选上级分类时，把候选分类的编号和当前记录的父编号逐个比较。两者相同，就让这一项默认选中。末行是模板输出的随手标记。输出转义和过滤内容是两件事，不能靠这串全角符号过滤敏感内容。
 
 ```html
 @extends
@@ -149,13 +165,15 @@ public function store()
 
 ### 在后台校验字段
 
+以导航表单为例，名称和地址都要填。两项用的都是必填规则。第一条自定义提示按“字段名.规则名”写，第二条只写了字段名，核对提示时要留意这个差别。
+
 ```php
     $tiaojian = ['nav_name' =>'required','nav_url'=> 'required'];
     $fanhui   = ['nav_name.required' => '导航名称不能为空', 'nav_url'=>'导航地址不能为空'];    
      $Validator = Validator::make($input,$tiaojian,$fanhui);
 ```
 
-校验没有通过时，把错误信息返回给模板。
+校验没通过时，我让页面返回表单，把错误信息带回模板。PHP 变量名区分大小写，前面的 `$Validator` 和下面的 `$validator` 要统一才能引用同一个对象。成功分支里的 `returen` 指的是 `return`。
 
 ```php
 if($validator->passes()){
@@ -167,6 +185,8 @@ if($validator->passes()){
 ```
 
 ### 在模板里显示错误
+
+模板先判断有没有错误，再逐条显示提示。读这段时，外层看条件判断，内层看循环。开头的条件少了右括号，末尾还有重复的条件结束标记。
 
 ```html
 //如果传过来有错误就会输出信息
@@ -205,7 +225,7 @@ if($validator->passes()){
     }
 ```
 
-后台控制器的处理方法如下。
+控制器按文章编号删除记录，再返回状态和提示。上面的回调收到成功状态后会刷新当前页。
 
 ```php
  public function destroy($art_id)
@@ -228,7 +248,7 @@ if($validator->passes()){
 
 ## 管理子分类
 
-我把整理分类层级的逻辑写在模型里，在控制器里调用 `tree` 方法。
+我把整理分类层级的逻辑写在模型里，控制器只调用 `tree` 方法。外层循环先挑出顶级分类，内层循环再把直属子分类排到它后面。这里写了两层循环，没有继续递归查找更深的层级。
 
 ```php
         public function tree()
@@ -258,7 +278,7 @@ if($validator->passes()){
     }
 ```
 
-控制器里这样调用模型。
+排好以后，控制器把这份列表交给 `admin.cate`，模板里用 `fl` 取它。
 
 ```php
  public function index()
@@ -270,7 +290,7 @@ if($validator->passes()){
 
 ## 让多个页面共用数据
 
-有些数据每个页面都要用，我就把传递这些数据的逻辑放到构造方法里。
+导航栏在好几个页面上都要显示。为了省去每次给模板单独传值的麻烦，我在构造方法里取出所有导航项，再用 `View::share` 共享给视图。
 
 ```php
   public function __construct()

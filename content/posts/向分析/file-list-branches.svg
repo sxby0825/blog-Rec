@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="524" viewBox="0 0 640 524" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">文件列表里的两条分支</title>
+  <desc id="desc">判断文件数是不是零。是就显示“还没有文件”，否则显示文件列表。两种情况最终都回到同一个窗口。</desc>
+  <rect width="640" height="524" rx="20" fill="#f4f8f6"/>
+  <g font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" fill="#173c3a" text-anchor="middle">
+    <text x="320" y="53" font-weight="700" font-size="32">文件列表里的两条分支</text>
+    <g fill="none" stroke-linejoin="round" stroke-width="4">
+      <path d="M184 137H164Q154 137 154 147V238" stroke="#935120"/>
+      <path d="M456 137H476Q486 137 486 147V238" stroke="#096557"/>
+      <path d="M154 350V375Q154 385 164 385H476Q486 385 486 375V350M320 385V421" stroke="#526d70"/>
+    </g>
+    <path d="M143 232H165L154 248Z" fill="#935120"/>
+    <path d="M475 232H497L486 248Z" fill="#096557"/>
+    <path d="M309 416H331L320 432Z" fill="#526d70"/>
+    <rect x="184" y="90" width="272" height="94" rx="18" fill="#173c3a"/>
+    <text x="320" y="147" fill="#fff" font-size="29" font-weight="700">文件数为零？</text>
+    <text x="115" y="207" fill="#854318" font-weight="700">是</text>
+    <text x="525" y="207" fill="#075f57" font-weight="700">否</text>
+    <rect x="22" y="248" width="264" height="102" rx="14" fill="#fbe6d8"/>
+    <rect x="354" y="248" width="264" height="102" rx="14" fill="#d9efe8"/>
+    <text x="154" y="311" fill="#854318" font-weight="700">提示“还没有文件”</text>
+    <text x="486" y="311" fill="#075f57" font-weight="700">显示文件列表</text>
+    <rect x="159" y="432" width="322" height="66" rx="33" fill="#e0eaf4"/>
+    <text x="320" y="475" fill="#26466c" font-weight="700">回到同一个窗口</text>
+  </g>
+</svg>

@@ -8,13 +8,15 @@ tags:
 categories: []
 ---
 
-写接口时，我先在路由里写清楚要处理的请求，再把公共逻辑、具体业务和入库校验分开。这里留一份当时的 Laravel API 示例。
+用 Postman 查横幅、交表单，两次拿到的 `code` 为什么可能一样？我把当时的 Laravel API 示例分开来读。先看路由把请求交给谁，再看控制器查了什么、提交前检查了什么，最后回到 Postman 对照结果。
 
 <!--more-->
 
 ## 在 api.php 中声明路由
 
 我把接口路由集中写在 `api.php` 里。读取数据用 `GET`，创建用 `POST`，更新用 `PUT`，删除用 `DELETE`。
+
+这份路由表只列了读取和提交的例子。读第一条时，先认出路径中代表横幅编号的部分，再到控制器里找同名方法。
 
 ```php
 
@@ -36,7 +38,7 @@ Route::post('/book','Api\PostController@Book');
 
 ## 控制器的公共逻辑
 
-我把共用的逻辑写进 `ApiController`，再让各个接口的控制器继承它。
+我把返回数据的格式写进 `ApiController`，各个接口的控制器再继承它。查询和提交都返回两个字段，区别在于前者把查询结果放进 `data`，后者放的是一句“提交成功”。
 
 ```php
 class ApiController extends BaseController
@@ -63,6 +65,8 @@ class ApiController extends BaseController
 ## 两个控制器分别处理什么
 
 ### GET 请求
+
+从横幅看起，方法收到编号后按编号查询，再把结果交给公共方法。代码里还留了取全部记录的分支，路由里的编号占位符却没有标为可选，不能据此推断省略编号也能匹配。
 
 ```php
 class GetController extends   ApiController
@@ -131,7 +135,17 @@ class GetController extends   ApiController
 
 ```
 
+对照路由和方法时，我会把参数名、方法名和字段名分开看。
+
+- **logo 路由**指向 `GetController@logo`，路径参数是 `nav_id`，摘录里展示的却是 `nav($logo_id)`。
+- **列表路由**的 `art_id` 在方法里用 `$list_id` 接收，查询时用的仍是文章编号。
+- **分类查询**写的是 `cata_id`，列表联表时用的是 `cate_id`。
+
+logo 对应的方法和分类字段的实际拼写，得对照当时的项目才能确定。
+
 ### POST 请求
+
+提交表单时，`Book` 方法接收经过校验的请求，去掉两个表单辅助字段，补上提交时间。代码最后直接返回成功提示，没有根据 `$re` 区分成功和失败。
 
 ```php
 //前台提交信息
@@ -151,7 +165,7 @@ class PostController extends  ApiController
 
 ## 在 Request 层校验数据
 
-先处理访问权限。
+用来校验表单的是前面传给 `Book` 的请求类。先看权限判断，这个例子里直接返回允许。
 
 ```php
    public function authorize()
@@ -162,7 +176,7 @@ class PostController extends  ApiController
 
 ```
 
-再定义入库前各个字段的校验规则。
+接着看入库前的五个必填字段。姓名和电话都有限制，电话还要在表中查重。测试表单时，我会按这里的字段名逐项核对。
 
 ```php
 
@@ -185,11 +199,11 @@ class PostController extends  ApiController
 
 ## 在 Postman 里核对测试数据
 
-把两个接口放在一起读，有个地方挺有意思。一个查横幅，一个交表单，怎么返回的 `code` 都可能是 `201`？顺着两条路往下找，答案就在前面的 `ApiController` 里。
+回到开头的问题。一个查横幅，一个交表单，怎么返回的 `code` 都可能是 `201`？沿着图里的两条线看，最后都能追到 `ApiController`。
 
 [![获取横幅经 banner 和 response 返回查询结果，提交表单经 Bookrequest、Book 和 PostApi 返回提交成功，响应体 code 都默认是 201](route-response.svg)](route-response.svg)
 
-这是按上面那段代码画的，右边只画通过校验的情况。要是请求跑出来和图里不一样，我会先在 Postman 里核对方法和路径，再顺着表格找回对应的代码。
+图的右边只画了通过校验的情况。遇到和图中不一样的结果，我先在 Postman 里核对请求方法和路径，再按下表回到代码里找原因。
 
 | 要测试的操作 | 核对请求 | 对照代码 |
 | --- | --- | --- |

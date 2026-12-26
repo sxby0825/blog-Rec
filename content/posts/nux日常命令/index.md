@@ -9,13 +9,13 @@ tags:
 categories: []
 ---
 
-刚接触 Linux 时，光是记命令就让我犯怵。后来我把常用的 50 组命令记了下来，忘了就回来翻一遍。多用几次，再试着把命令用管道串起来，慢慢就顺手了。
+刚接触 Linux 时，光是背命令就让我犯怵。我索性把常用的 50 组命令按用途编了个索引。先解决眼前那件事，用熟了，再试着用管道把几条命令串起来。
 
 <!--more-->
 
-> 这些例子沿用旧笔记的写法。有些行把提示符、命令和参数挤在一起，有时两条命令也连在一行。使用前记得核对空格和换行，尤其要留意删除、关机和修改权限的操作。
+> 读这份旧笔记时，先分清提示符、输入和终端回显。有些空格和换行丢了，一整行里可能挤着几条命令和几行结果。涉及删除、关机、结束进程或修改权限的例子，尤其不能整行照抄。
 
-忘了命令叫什么时，我就按手头的事找。比如翻一份日志，想从最后几行看起，点 `tail`。想往前回翻几页，点 `less`。已经记得报错里有哪个词，就直接找 `grep`。
+拿查日志来说，想从末尾看起就找 `tail`，想往前翻几页就找 `less`，记得报错里的关键词就找 `grep`。点表里的命令名可以直接跳到那一组。
 
 | 手头的事 | 点命令名跳到例子 |
 | --- | --- |
@@ -33,7 +33,7 @@ categories: []
 
 ## 1. tar
 
-创建一个新的 tar 归档文件。
+把目录打成一个 tar 归档。下面三个例子用同一个归档名，依次是创建归档、解开归档和查看文件清单。
 
 ```text
 $tar cvf archive_name.tar dirname/
@@ -53,7 +53,7 @@ $tar tvf archive_name.tar
 
 ## 2. grep
 
-在文件中查找字符串，忽略大小写。
+第一例在一个文件里找字符串，忽略大小写。下面几行把选项和带引号的搜索词挤到了一起，读的时候要把两者分开。
 
 ```text
 $grep -i"the" demo_file
@@ -73,19 +73,19 @@ $grep -r"ramesh" *
 
 ## 3. find
 
-按文件名查找，忽略大小写。
+按文件名查找，忽略大小写。前两例中，文件名和前面的选项之间缺了空格。
 
 ```text
 $find -iname"MyProgram.c"
 ```
 
-对找到的文件执行指定命令。
+找到文件后，再逐个计算校验值。
 
 ```text
 $ find -iname"MyProgram.c" -exec md5sum {} \;
 ```
 
-查找 home 目录下的空文件。
+查找 home 目录下的空文件。这一条件也可能匹配空目录。
 
 ```text
 $ find ~ -empty
@@ -93,7 +93,7 @@ $ find ~ -empty
 
 ## 4. ssh
 
-登录远程主机。
+用指定的用户名登录远程主机。前两行的选项和命令名或其他选项有粘连。
 
 ```text
 $ ssh-l jsmith remotehost.example.com
@@ -113,13 +113,13 @@ $ssh -V
 
 ## 5. sed
 
-从 DOS 系统复制到 Unix 或 Linux 的文本文件，行尾可能是 `\r\n`。用 `sed` 可以把换行符转成 `\n`。
+从 DOS 系统复制到 Unix 或 Linux 的文本文件，行尾可能是 `\r\n`。我想用 `sed` 把它换成 `\n`。下面的替换式会去掉行末的一个字符。如果行尾没有回车，就可能删掉正文的最后一个字。
 
 ```text
 $sed's/.$//' filename
 ```
 
-按相反的顺序输出文件内容。
+原意是倒序输出全文。这里选项和脚本挤在了一起。即使分开，脚本里的 `p` 也会逐行打印中间结果，不能只得到最后一份倒序全文。
 
 ```text
 $sed -n'1!G; h; p' filename
@@ -133,19 +133,19 @@ $sed'/./=' thegeekstuff.txt | sed'N; s/\n/ /'
 
 ## 6. awk
 
-删除重复的行。
+按整行内容去重，同一行第一次出现时才输出。这几行里，命令名、分隔符和脚本之间有些空格丢了。
 
 ```text
 $awk'!($0 in array) { array[$0]; print}' temp
 ```
 
-找出 `/etc/passwd` 中 UID 与 GID 相同的记录。
+我想找出 `/etc/passwd` 中 UID 与 GID 相同的记录。按冒号分字段后，要比较第 3、4 个字段是否相等，用的是 `==`。下面的 `$3=$4` 只有一个等号，含义变成了把第 4 个字段的值赋给第 3 个字段。
 
 ```text
 $awk -F':''$3=$4' /etc/passwd
 ```
 
-按字段输出文件的指定部分。
+只取员工文件中的第 2 和第 5 个字段，按这个顺序输出。
 
 ```text
 $awk'{print $2,$5;}' employee.txt
@@ -209,13 +209,13 @@ $sort -t: -k3n /etc/passwd | more
 
 ## 10. export
 
-筛选名称或内容中包含 `oracle` 的环境变量。
+筛选名称或内容里含 `oracle` 的环境变量。下面列出的变量名都以大写的 `ORACLE` 开头，搜索词却把两个字母写反了，成了 `ORCALE`。从第一个 `declare` 开始，后面几段都是输出。
 
 ```text
 $export | grep ORCALEdeclare -x ORACLE_BASE="/u01/app/oracle"declare -x ORACLE_HOME="/u01/app/oracle/product/10.2.0"declare -x ORACLE_SID="med"declare -x ORACLE_TERM="xterm"
 ```
 
-设置环境变量。
+上面是查已有的变量，下面才是给变量赋值。
 
 ```text
 $export ORACLE_HOME=/u01/app/oracle/product/10.2.0
@@ -235,7 +235,7 @@ $ls *.jpg | xargs -n1 -i cp {} /external-hard-drive/directory
 $ find / -name *.jpg -type f -print | xargs tar -cvzf images.tar.gz
 ```
 
-按文件中列出的 URL 逐个下载页面。
+按文件中列出的 URL 逐个下载页面。末尾选项前的横线是排版字符。
 
 ```text
 $ cat url-list.txt | xargs wget –c
@@ -243,7 +243,7 @@ $ cat url-list.txt | xargs wget –c
 
 ## 12. ls
 
-用 MB、GB 等便于阅读的单位显示文件大小。
+用 MB、GB 等便于阅读的单位显示文件大小。这里文件权限、大小和日期都属于输出，已经和命令挤在一起。
 
 ```text
 $ls-lh-rw-r----- 1rameshteam-dev 8.9MJun 12 15:27arch-linux.txt.gz
@@ -285,7 +285,7 @@ $gzip test.txt
 $ gzip-d test.txt.gz
 ```
 
-查看压缩比。
+查看压缩比。解压和查看的选项都紧贴着命令名，下面一行还连着列名和输出值。
 
 ```text
 $ gzip-l *.gz     compressed        uncompressed  ratio uncompressed_name237099797575.8% asp-patch-rpms.txt
@@ -299,7 +299,7 @@ $ gzip-l *.gz     compressed        uncompressed  ratio uncompressed_name2370997
 $bzip2 test.txt
 ```
 
-解压 `*.bz2` 文件。
+解压 `*.bz2` 文件。这里也少了命令名和选项之间的空格。
 
 ```text
 bzip2-d test.txt.bz2
@@ -313,7 +313,7 @@ bzip2-d test.txt.bz2
 $unzip test.zip
 ```
 
-查看 `*.zip` 文件的内容。
+查看 `*.zip` 文件的内容。原例从 `Archive:` 起是归档信息和文件清单，前面的选项也和命令名连在一起。
 
 ```text
 $ unzip-l jasper.zipArchive:  jasper.zipLength     Date   Time    Name--------    ----   ----    ----4099511-30-9823:50   META-INF/MANIFEST.MF3216908-25-9821:07   classes_1596408-25-9821:07   classes_names1054208-25-9821:07   classes_ncomp
@@ -339,7 +339,7 @@ $shutdown -h +10
 $shutdown -r now
 ```
 
-在重启期间强制执行系统检查。
+原笔记记作“重启时强制检查文件系统”，选项含义要对照当时的系统。
 
 ```text
 $shutdown -Fr now
@@ -347,13 +347,13 @@ $shutdown -Fr now
 
 ## 19. ftp
 
-`ftp` 和 `sftp` 的基本用法相似。这里连接 FTP 服务器，一次下载多个文件。
+`ftp` 和 `sftp` 的基本用法相似。这里先连接 FTP 服务器，再一次下载多个文件。看见 `ftp>` 时，已经进入客户端交互过程，前后的输入挤在了一行。
 
 ```text
 $ftpIP/hostnameftp> mget *.html
 ```
 
-查看远程主机上的文件列表。
+查看远程文件列表。后面连续出现的路径是返回结果。
 
 ```text
 ftp> mls *.html -/ftptest/features.html/ftptest/index.html/ftptest/othertools.html/ftptest/samplereport.html/ftptest/usage.html
@@ -361,13 +361,13 @@ ftp> mls *.html -/ftptest/features.html/ftptest/index.html/ftptest/othertools.ht
 
 ## 20. crontab
 
-查看指定用户的定时任务。
+查看指定用户的定时任务。这里用户名和末尾的选项连在了一起。
 
 ```text
 $ crontab -u john-l
 ```
 
-设置一个每十分钟执行一次的任务。
+这里想每十分钟执行一次任务。分钟、小时、日、月、星期各占一栏，下面相邻的两个星号之间漏了空格。
 
 ```text
 */10 ** * * /home/ramesh/check-disk-space
@@ -383,7 +383,7 @@ $ crontab -u john-l
 $service ssh status
 ```
 
-查看各个服务的状态。
+在各个服务的状态输出中，筛出包含 `running` 的行。
 
 ```text
 $service --status-all | grep running
@@ -415,7 +415,7 @@ $ps -efH | more
 
 用 `free` 查看内存和交换空间的使用情况。
 
-先看默认输出。
+先看默认输出。这几段把内存、缓存和交换空间的数值连在了一起，适合认列名，不宜从中拆读具体用量。
 
 ```text
 $free             total       usedfree     shared    buffers     cachedMem:3566408158022019861880203988902960-/+ buffers/cache:4732723093136Swap:400017604000176
@@ -449,7 +449,7 @@ $top -u oracle
 
 ## 25. df
 
-用 `df -k` 查看文件系统的磁盘使用情况。
+用 `df -k` 查看文件系统的磁盘使用情况。下面三段都从 `Filesystem` 开始显示表头，命令和表头之间的换行已经丢失。
 
 ```text
 $ df -kFilesystem1K-blocks      Used Available Use% Mountedon/dev/sda1             29530400   3233104  24797232  12% //dev/sda2120367992501715966408206044% /home
@@ -471,6 +471,8 @@ $ df -TFilesystem    Type1K-blocks      Used Available Use% Mountedon/dev/sda1  
 
 我当时用 `ps -ef` 找到进程号，再用 `kill -9 进程号` 强制终止进程。笔记里还记了 `killall`、`pkill` 和 `xkill`。
 
+下面从用户名开始是进程列表，遇到下一个提示符才回到命令行。末尾的信号编号和进程号少了空格。强制终止前要重新核对目标进程。
+
 ```text
 $ ps -ef |grep vimramesh72437222922:43 pts/200:00:00 vim$kill -97243
 ```
@@ -483,7 +485,7 @@ $ ps -ef |grep vimramesh72437222922:43 pts/200:00:00 vim$kill -97243
 $rm -i filename.txt
 ```
 
-文件名中用到 Shell 元字符时，先打印文件名，再逐个确认。
+文件名中用到 Shell 通配符时，逐个核对匹配到的文件，再决定是否删除。
 
 ```text
 $rm -i file*
@@ -533,7 +535,7 @@ $mv -v file1 file2
 $cat file1 file2
 ```
 
-用 `-n` 在每行前面添加行号。
+用 `-n` 给输出加上行号。文件名后面紧跟的数字已经是输出里的第一行行号。
 
 ```text
 $ cat -n /etc/logrotate.conf1	/var/log/btmp {2	    missingok3	    monthly4	    create0660 root utmp5	    rotate16	}
@@ -541,7 +543,7 @@ $ cat -n /etc/logrotate.conf1	/var/log/btmp {2	    missingok3	    monthly4	    c
 
 ## 31. mount
 
-先创建一个目录，再把文件系统挂载到这个目录。
+先创建目录，再挂载文件系统。这里两个井号分别是两次输入的提示符。
 
 ```text
 # mkdir /u01# mount /dev/sdb1 /u01
@@ -569,7 +571,7 @@ $chmod ug+rwx file.txt
 $chmod g-rwx file.txt
 ```
 
-递归修改目录及其子目录和文件的权限。
+递归修改目录及其子目录和文件的权限。示例目标写成了 `file.txt`，单从名称看不出是不是目录。
 
 ```text
 $chmod -R ug+rwx file.txt
@@ -579,7 +581,7 @@ $chmod -R ug+rwx file.txt
 
 `chown` 用来修改文件的属主和属组。
 
-把属主改为 `oracle`，同时把属组改为 `db`。
+原意是把属主改为 `oracle`、属组改为 `db`。第一行的命令名和参数、属组和文件名都挤在一起。下一例用的属组是 `dba`，两处是不是同一组还得看当时的账户记录。
 
 ```text
 $chownoracle:dbadbora.sh
@@ -629,13 +631,13 @@ $ mkdir -p dir1/dir2/dir3/dir4/
 
 用 `ifconfig` 查看和配置 Linux 网络接口。
 
-查看全部网络接口及其状态。
+查看全部网络接口及其状态。这里命令名和选项缺少分隔。
 
 ```text
 $ ifconfig-a
 ```
 
-用 `up` 或 `down` 启用或停用指定接口。原稿把这两条命令连在了一行。
+用 `up` 或 `down` 启用或停用指定接口。下面第二个提示符之后是另一条命令，两项操作方向相反，按需选读。
 
 ```text
 $ifconfig eth0 up$ifconfig eth0 down
@@ -643,7 +645,7 @@ $ifconfig eth0 up$ifconfig eth0 down
 
 ## 37. uname
 
-查看内核名称、主机名、内核版本和处理器类型等系统信息。
+查看内核名称、主机名、内核版本和处理器类型等系统信息。这里从 Linux 开始已经是返回内容。
 
 ```text
 $ uname-aLinux john-laptop2.6.32-24-generic#41-Ubuntu SMP Thu Aug 19 01:12:52 UTC 2010 i686 GNU/Linux
@@ -657,7 +659,7 @@ $ uname-aLinux john-laptop2.6.32-24-generic#41-Ubuntu SMP Thu Aug 19 01:12:52 UT
 $ whereis lsls:/bin/ls /usr/share/man/man1/ls.1.gz /usr/share/man/man1p/ls.1p.gz
 ```
 
-如果程序不在默认查找范围内，可以用 `-B` 指定目录。这里到 `/tmp` 下查找 `lsmk`。
+如果程序不在默认查找范围内，可以用 `-B` 指定目录。这里想在 `/tmp` 下查找 `lsmk`，目录和后面的选项粘在了一起。
 
 ```text
 $ whereis -u -B /tmp-f lsmklsmk: /tmp/lsmk
@@ -665,7 +667,7 @@ $ whereis -u -B /tmp-f lsmklsmk: /tmp/lsmk
 
 ## 39. whatis
 
-用 `whatis` 查看一条命令的简短说明。
+用 `whatis` 查看命令的简短说明。下面把两次查询和各自的说明连在了一起。
 
 ```text
 $whatis lsls		(1)  - list directory contents$ whatis ifconfigifconfig(8)         - configure a networkinterface
@@ -675,7 +677,7 @@ $whatis lsls		(1)  - list directory contents$ whatis ifconfigifconfig(8)        
 
 `locate` 使用 `updatedb` 创建的数据库来查找文件路径。
 
-这里查找路径中包含 `crontab` 的文件。
+这里查找路径中包含 `crontab` 的文件，搜索词之后是一串匹配的路径。
 
 ```text
 $locate crontab/etc/anacrontab/etc/crontab/usr/bin/crontab/usr/share/doc/cron/examples/crontab2english.pl.gz/usr/share/man/man1/crontab.1.gz/usr/share/man/man5/anacrontab.5.gz/usr/share/man/man5/crontab.5.gz/usr/share/vim/vim72/syntax/crontab.vim
@@ -689,7 +691,7 @@ $locate crontab/etc/anacrontab/etc/crontab/usr/bin/crontab/usr/share/doc/cron/ex
 $man crontab
 ```
 
-同一个名字有时会对应多个手册页，分属不同章节。
+同一个名字有时会对应多个手册页，分属不同章节。下面紧跟命令名的是章节号占位符。
 
 ```text
 $manSECTION-NUMBER commandname
@@ -726,7 +728,7 @@ $tail filename.txt
 $tail -nN filename.txt
 ```
 
-查日志时，我常用 `-f` 持续查看文件末尾新增的内容，按 `Ctrl+C` 结束。
+查日志时，我常用 `-f` 持续查看文件末尾新增的内容，按 `Ctrl+C` 结束。下例把选项和命令名连写了。
 
 ```text
 $ tail-f log-file
@@ -740,7 +742,7 @@ $ tail-f log-file
 $ less huge-log-file.log
 ```
 
-打开文件后，我常用下面两个按键前后翻页。
+打开文件后，我常用下面两个按键翻页。前半句说向后读一屏，后半句说往回翻一屏。
 
 ```text
 CTRL+F – forward onewindowCTRL+B – backward onewindow
@@ -760,7 +762,7 @@ $su -USERNAME
 [john@dev-server]$su - raj -c'ls'[john@dev-server]$
 ```
 
-切换到指定用户，同时选用指定的 Shell。
+切换到指定用户，同时选用指定的 Shell。注意原例的命令、选项和占位符之间缺少空格。
 
 ```text
 $ su-s'SHELLNAME' USERNAME
@@ -782,7 +784,7 @@ $mysql -u root -p -h192.168.1.2
 $mysql -u root -p
 ```
 
-原例把密码紧接在 `-p` 后面，中间没有空格。
+我还记过把密码紧接在 `-p` 后面的写法，中间没有空格。这里两行都让客户端提示输入密码。远程连接那一行，跟在空格后面的是主机选项。
 
 ## 46. yum
 
@@ -812,7 +814,7 @@ $yum remove httpd
 # rpm -ivh httpd-2.2.3-22.0.1.el5.i386.rpm
 ```
 
-更新 Apache。
+这里要做的是升级 Apache 软件包。RPM 的升级选项用大写 `-U`，下例记成了小写。
 
 ```text
 # rpm -uvh httpd-2.2.3-22.0.1.el5.i386.rpm
@@ -840,7 +842,7 @@ $ping -c5 gmail.com
 # date -s"01/31/2010 23:59:53"
 ```
 
-修改系统时间后，同步硬件时间和系统时间。
+修改系统时间后，把系统时间同步到硬件时钟。原例把两种写法连在一起，横线还混用了不同字符。
 
 ```text
 # hwclock –systohc# hwclock --systohc –utc
@@ -848,7 +850,7 @@ $ping -c5 gmail.com
 
 ## 50. wget
 
-从网络下载文件。
+从网络下载文件。首例把下载地址直接连在了命令名后面。
 
 ```text
 $wgethttp://prdownloads.sourceforge.net/sourceforge/nagios/nagios-3.2.1.tar.gz

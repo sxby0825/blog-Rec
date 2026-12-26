@@ -7,11 +7,13 @@ tags: []
 categories: []
 ---
 
-做自动化测试时，我最想省下的是反复填参数、发请求、核对结果的时间。下面先说我怎么选工具，再用两个例子讲讲实际做法。一个是让 JMeter 逐行读取 CSV 用例，另一个是在 Android 设备上做稳定性测试。
+做接口测试，最费时间的是换一组参数，就得重新填一次、发一次，再对着响应找差别。我想把这几件重复的事交给工具。下面先说怎么选工具，再看两个例子，一是让 JMeter 逐行读 CSV 用例，二是用 Android 设备做稳定性测试。
 
 <!--more-->
 
 ## 接口测试和持续构建
+
+如果只想核对一条请求，先看接口工具。要让一批用例随构建反复运行，再看脚本和持续集成。
 
 - **Apifox** 的中文界面用起来很顺手。我当时用的版本需要登录，所以还会搭配 **Postman**。这里有一份 [Postman 中文化资料](https://github.com/hlmd/Postman-cn)。
 - 用 **HttpRunner** 时，我把 HTTP 请求写在 YAML 或 JSON 脚本里。同一份脚本可以用来做自动化测试、性能测试、线上监控和持续集成。
@@ -25,7 +27,7 @@ categories: []
 
 *旧笔记里的 CI 与 CD 示意图，保留原图上的 Devopsbar.com 署名。 [旧稿原图](https://1.bp.blogspot.com/-QMXHJINJ3O4/XaPz_7phNZI/AAAAAAAAAN0/Bo1Ndfd7T7cx_kQILZvyYYLaWZ_lU6nCACLcBGAsYHQ/s1600/1.JPG)*
 
-这张图把 CI 放在左边，CD 放在右边。左边从仓库和构建任务说起，右边才是访问者实际接触的服务。构建任务通过以后，我还会拿一条正常的接口用例去核对部署后的返回值。两次检查的对象不同，报错时找的记录也不同。
+图里的 CI 在左边，从仓库到构建任务。CD 在右边，连着访问者实际用到的服务。构建通过以后，我还会拿一条正常的接口用例，核对部署后的返回值。前一步查构建记录，后一步要看服务实际返回了什么。
 
 ## 用 JMeter 读取 CSV 用例
 
@@ -36,6 +38,8 @@ categories: []
 [![CSV 表的开头两条用例，C0001 和 C0003 的名称是 getSku 和 register，请求方法分别是 GET 和 POST。](csv-columns.png)](csv-columns.png)
 
 *截取用例表的左半边，参数和预期返回值没有放进图里。*
+
+图里能对上的是用例编号、名称和方法。再往下看流程图，就能把一行数据从读入到断言的去向连起来。
 
 [![JMeter 每轮读取一行 CSV，按 methods 选择 GET 或 POST，再用本行的 expectValue 做响应断言](csv-branches.svg)](csv-branches.svg)
 
@@ -57,7 +61,7 @@ categories: []
 
 *上面是旧用例表的开头，下面是[CSV 数据文件设置](https://ftp.bmp.ovh/imgs/2021/06/82b1a467c97f848d.png)的局部。*
 
-拿手指顺着表头划一遍。第七列是 `methods`，第八列是 `parameter`，最后一列才是 `expectValue`。再看下面的红框，变量名排的也是这个顺序。这个例子已经手填了变量名，文件里又保留了表头，所以“忽略首行”选了 `True`。第一条用例读出来，编号应该是 `C0001`。
+看这张图的上半部分，用例表从第七列起依次是 `methods`、`parameter` 和 `expectValue`。下半部分红框里的变量名也按这个顺序排。例子里已经手填了变量名，文件又保留了表头，所以“忽略首行”选了 `True`。第一轮读到的用例编号应该是 `C0001`。
 
 ### 按请求方法分流
 
@@ -76,15 +80,17 @@ categories: []
 
 *截自这份练习里的[GET 请求](https://ftp.bmp.ovh/imgs/2021/06/e1ccef238042f50a.png)和[POST 请求](https://ftp.bmp.ovh/imgs/2021/06/504bd39b873f6fff.png)。*
 
-**还有一个红框容易看错。** 旧图里 `${expectValue}` 写在 `Custom failure message` 里，上面的“测试模式”列表却是空的。前者管断言失败时显示什么，后者才列出要匹配的内容。只填下面这一格，不能说明响应已经和预期值比过了。
+**预期值填在哪里，决定了它起什么作用。** 图里的 `${expectValue}` 填在 `Custom failure message`，管的是断言失败时显示什么。“测试模式”才列出用来比对响应的内容，图中这一栏还是空的。核对断言时，要看预期值有没有参与匹配。
 
-[![旧版响应断言面板，上方测试模式列表为空，底部红框标记的是自定义失败消息](response-check.png)](response-check.png)
+[![响应断言的测试模式列表为空，红框里的预期值变量实际填在自定义失败消息栏](response-check.png)](response-check.png)
 
 *[旧稿的断言截图](https://ftp.bmp.ovh/imgs/2021/06/3363679693da74ea.png)，可对照 [JMeter 响应断言说明](https://jmeter.apache.org/usermanual/component_reference.html#Response_Assertion)里的两项设置。*
 
 如果报告里少了一条用例，我会先对照 CSV 核对用例编号，再检查那一行的请求方法。两个控制器只识别 `GET` 和 `POST`，拼错了就可能两个分支都没走到。如果请求已经发出，断言却没通过，我再把预期值和实际响应放在一起比较。
 
 ### 测试线程之间共享 Cookie
+
+上面是一条用例怎样取数。换成多个测试线程共用一次会话，还要弄清前一个线程把 Cookie 存到了哪儿，后一个线程按什么名字读回来。
 
 ```text
 1.修改apache-jmeter-5.2.1/bin/jmeter.properties文件，把CookieManager.save.cookies设置为true，并去掉前面的注释#号.
@@ -106,16 +112,16 @@ ${__P(PHPSESSID)}
 
 ## Android 专项测试
 
-Monkey 可以在模拟器或真机上发送一系列伪随机事件，包括按键、触摸和手势。我用它做压力和稳定性测试。
+Monkey 可以在模拟器或真机上发送按键、触摸、手势等伪随机事件。我用它做压力和稳定性测试。下面这条命令从包名和事件间隔写到异常处理，末尾是事件总数和日志去向。
 
 ```text
 adb shell monkey -p com.test.app --throttle 100 --ignore-crashes --ignore-timeouts --ignore-security-exceptions --ignore-native-crashes --monitor-native-crashes --pct-appswitch -v -v -v 1000000>d:\b.log
 ```
 
-下面是当时记下的参数含义和日志设置。
+读参数时要留意 `--pct-appswitch`。它用来设置切换 Activity 这类事件所占的比例，上面这条命令没有填这个百分比。事件总数再大，也不等于覆盖了所有 Activity。下面是当时记下的参数和日志说明。
 
 ```text
 p指定包名 throttle操作延时 ignore-crashes即使应用程序崩溃，Monkey依然会发送事件 ignore-timeouts同上ANR  --ignore-security-exceptions同上证书许可 --monitor-native-crashes 用于指定是否监视并报告应用程序发生崩溃的本地代码 --pct-appswitch 作为最大程度覆盖包中全部Activity -v -v -v 1000000>d:\b.log 日志级别 Level 2并保存到d:\b.log
 ```
 
-我还用过 Airtest 做自动化操作，用 QNET 模拟弱网。至于 SoloPi，我主要关注录制回放、性能测试和一机多控这几项功能。
+如果想反复做同一组操作，我还用过 Airtest。需要模拟弱网时用 QNET。至于 SoloPi，我主要关注录制回放、性能测试和一机多控。

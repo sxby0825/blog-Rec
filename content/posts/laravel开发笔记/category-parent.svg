@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="618" viewBox="0 0 640 618" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">删除父分类后，哪些记录会变？</title>
+  <desc id="desc">原来甲下有乙和丙，乙下有丁。删除甲成功后，乙和丙的父编号变为零，两者都成了顶级分类。丁的父分类仍是乙。</desc>
+  <rect width="640" height="618" rx="20" fill="#f4f8f6"/>
+  <g font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif" fill="#173c3a" font-size="26">
+    <text x="34" y="52" font-size="32" font-weight="700">删除父分类后，哪些记录会变？</text>
+    <rect x="24" y="80" width="592" height="220" rx="16" fill="#fff"/>
+    <rect x="24" y="316" width="592" height="218" rx="16" fill="#fff"/>
+    <g font-weight="700">
+      <text x="48" y="124">删除前</text>
+      <text x="48" y="360">删除后</text>
+    </g>
+    <g fill="none" stroke="#668381" stroke-width="4" stroke-linejoin="round">
+      <path d="M266 159H304V126H342M304 159V242H342"/>
+      <path d="M434 126H486M312 380H486"/>
+    </g>
+    <g text-anchor="middle">
+      <rect x="164" y="125" width="102" height="68" rx="12" fill="#fbe6d8" stroke="#aa5628" stroke-width="2"/>
+      <text x="215" y="169" fill="#8e401d" font-weight="700">甲</text>
+      <text x="215" y="232" fill="#8e401d" font-size="24">待删除</text>
+      <rect x="342" y="94" width="92" height="64" rx="12" fill="#d9efe8"/>
+      <rect x="342" y="210" width="92" height="64" rx="12" fill="#d9efe8"/>
+      <text x="388" y="136" font-weight="700">乙</text>
+      <text x="388" y="252" font-weight="700">丙</text>
+      <g fill="#e3ebf9">
+        <rect x="486" y="94" width="92" height="64" rx="12"/>
+        <rect x="486" y="348" width="92" height="64" rx="12"/>
+      </g>
+      <text x="532" y="136" fill="#304b73" font-weight="700">丁</text>
+      <text x="532" y="390" fill="#304b73" font-weight="700">丁</text>
+      <g fill="#096557">
+        <rect x="158" y="348" width="154" height="64" rx="12"/>
+        <rect x="158" y="442" width="154" height="64" rx="12"/>
+      </g>
+      <g fill="#fff" font-weight="700">
+        <text x="235" y="390">乙 · 顶级</text>
+        <text x="235" y="484">丙 · 顶级</text>
+      </g>
+      <text x="476" y="469" fill="#304b73">丁仍属于乙</text>
+      <text x="320" y="585" fill="#075f57" font-weight="700">只有乙和丙的 cate_pid 改为 0</text>
+    </g>
+  </g>
+</svg>

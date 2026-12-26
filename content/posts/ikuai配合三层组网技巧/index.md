@@ -8,7 +8,7 @@ tags:
 categories: []
 ---
 
-爱快下接交换机时，先得弄清楚终端的网关设在哪台设备上。下面分别用 Cisco 2960 和华为 S3700 举例，再对照一段三层路由配置，看看接法有哪些差别。
+同样是把交换机接到爱快下面，终端的默认网关可能在爱快上，也可能在交换机上。下面先看 Cisco 2960 的二层接入，再看三层交换机怎样转发，最后用华为 S3700 把接线、地址池和终端信息对一遍。
 
 <!--more-->
 
@@ -18,7 +18,7 @@ categories: []
 
 VLAN（Virtual Local Area Network）的中文名是虚拟局域网。它把同一个局域网里的设备按逻辑划分到不同网段。配置前应先对照交换机说明书，确认设备支持 VLAN。使用爱快 AP 时，另可参考 [AP SSID VLAN 设置](https://www.ikuai8.com/support_article.php?id=0000000457)。
 
-我先在终端上看默认网关，再沿着网线往上找。只做二层转发时，交换机的 Trunk 口接爱快的 LAN 口，两端的 VLAN ID 一一对应。爱快用 `VLAN` 加数字来命名，每个 VLAN 的虚拟 IP 地址就是这一组电脑的网关。
+我先在终端上看默认网关，再沿网线往上找。交换机只做二层转发时，Trunk 口上联爱快的 LAN 口，两端的 VLAN ID 要一一对应。爱快用 `VLAN` 加数字来命名，每个 VLAN 的虚拟 IP 地址就是这组电脑的网关。
 
 [![两种接法对照，二层交换机通过 Trunk 上联爱快，三层交换机自己提供 VLAN 网关，爱快负责回程](gateway.svg)](gateway.svg)
 
@@ -30,7 +30,9 @@ VLAN（Virtual Local Area Network）的中文名是虚拟局域网。它把同�
 
 在这台 Cisco 2960 上，我把线分成接电脑的和接路由器的两类。电脑接 F0/2 就进 VLAN 2，接 F0/3 就进 VLAN 3。通往爱快 LAN 口的那根线接 F0/24，两组流量都从这根线上走。
 
-[![Cisco 2960 用 F0/24 上联爱快，F0/2 和 F0/3 分别接入 VLAN 2 和 3](cisco-ports.svg)](cisco-ports.svg)
+[![Cisco 2960 的 F0/24 上联爱快，F0/2 接入 VLAN 2，F0/3 接入 VLAN 3，VLAN 4 未画接入口](cisco-ports.svg)](cisco-ports.svg)
+
+沿着 F0/2 往上看，电脑接入 VLAN 2，经过 F0/24 到爱快。换成 F0/3，接入的 VLAN 变了，上联端口仍是同一个。
 
 [![爱快的 VLAN 设置，两行都是 lan1，vlan3 的地址为 192.168.33.1，vlan2 的地址为 192.168.22.1](lan1-vlans.png)](lan1-vlans.png)
 
@@ -38,7 +40,7 @@ VLAN（Virtual Local Area Network）的中文名是虚拟局域网。它把同�
 
 这里最容易看错的是左边的“编号”和它旁边的 VLAN ID。第一行编号是 1，实际的 VLAN ID 是 3。要核对接在 F0/2 上的那台电脑，得找第二行的 `vlan2`，网关是 `192.168.22.1`。
 
-原计划划分三个 VLAN。这里仅记录了 VLAN 2 和 VLAN 3 的创建过程及接入口配置，最后一行的 Trunk 允许列表里还包含 VLAN 4。
+原计划划分三个 VLAN。前几行创建 VLAN 2 和 VLAN 3，接下来把两个接入口分别划进去。最后一行的 Trunk 允许列表还包含 VLAN 4，例子没有展开它的接入配置。
 
 ```text
 Switch(config)#vlan 2 
@@ -61,6 +63,8 @@ Switch(config-if)#switchport trunk allowed vlan 2,3,4
 ```
 
 ## 由三层交换机承担路由的示例
+
+下面换了一套地址和设备。前一例由爱快给终端当网关，这一例先由三层交换机接手。
 
 这段配置要分清 `R1` 上的两个地址。`172.16.100.1` 在 VLAN 2 这一侧，`172.16.1.2` 配在上联口。检查去程时看交换机的默认路由，检查回程时看爱快能不能把流量送回 `172.16.100.0/24`。
 
@@ -92,7 +96,7 @@ R1(config)#ip route  0.0.0.0 0.0.0.0 fastEthernet 0/0                  //做一�
 
 这次用 S3700 做二层接入，由爱快分配 IP 地址。按原例的接线说明，20 号口接终端，属于 VLAN 20。18 号口做 Trunk，上联爱快的 LAN 口。
 
-> 旧记录里，进入 `Ethernet 0/0/20` 后的两行提示符却写着 `0/0/18`，与接线说明有出入。Cisco 段落里也有 `interace` 这样的拼写。这里保留当时的命令，照着接线时要对照设备上实际选中的接口。
+> 接线说明和提示符有一处出入。进入 `Ethernet 0/0/20` 后，两行提示符都写着 `0/0/18`。上面 Cisco 段落的 `interace` 是 `interface` 的误拼，这里的端口号则关系到哪条线接电脑、哪条线上联，要对照实际接线确认。
 
 ```text
 [ikuai_test]vlan 20
@@ -107,7 +111,7 @@ R1(config)#ip route  0.0.0.0 0.0.0.0 fastEthernet 0/0                  //做一�
 [ikuai_test-Ethernet0/0/18]port tr al vlan al        //E0/0/18设置为TRUNK，并允许所有VLAN通过
 ```
 
-再看爱快。这一例换到了 `lan2`。我会把 VLAN、DHCP、终端这三处放在一起读，找出反复出现的那个地址。
+再看爱快。这一例换到了 `lan2`。我把 VLAN 表、DHCP 地址池和电脑上的连接详情放在一起，先找网关，再看分给电脑的地址。
 
 [![上半是 lan2 上的 vlan20，地址 192.168.20.1，下半是对应的 DHCP 地址池，从 192.168.20.2 到 192.168.20.254](lan2-vlan-dhcp.png)](lan2-vlan-dhcp.png)
 

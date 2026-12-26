@@ -8,7 +8,7 @@ tags:
 categories: []
 ---
 
-搭 MySQL、Tomcat 或 Redis 环境时，我经常用 Docker 把应用和依赖打包在一起。这里按我平时的操作顺序，记下从配置镜像仓库、启动容器到调整网络和更新服务的常用命令。
+搭 MySQL、Tomcat 或 Redis 环境时，我经常用 Docker 把应用和依赖打包在一起。比如要重建数据库容器，旧数据还能不能读回来？如果服务已经启动，外面却连不上，又该查哪个端口？下面按我搭环境的顺序，从镜像仓库写到容器更新。
 
 <!--more-->
 
@@ -20,7 +20,7 @@ Docker 用 Go 编写，按 Apache 2.0 协议开源。刚接触容器时，我先
 
 我常翻的资料有 [Docker 命令速查](https://www.jianshu.com/p/2f97f61933b9)、[Docker 从入门到实践](https://yeasy.gitbooks.io/docker_practice/image/dockerfile/references.html) 和 [Dockerfile 参考文档](https://docs.docker.com/engine/reference/builder)。
 
-我当时用过两种配置镜像加速的方式。第一种是运行脚本。
+当时我用过两种办法配置镜像加速，选其中一种就行。第一种是运行脚本。这里保留的是当时用的地址，脚本内容和服务是否仍可用都要另行核对。
 
 ```text
     curl -sSL https://get.daocloud.io/daotools/set_mirror.sh | sh -s http://4e70ba5d.m.daocloud.io
@@ -41,13 +41,17 @@ Docker 用 Go 编写，按 Apache 2.0 协议开源。刚接触容器时，我先
 
 ### 启动容器并进入交互式终端
 
-创建容器时，可以指定名称，设置端口映射、目录挂载和环境变量。挂载目录时，冒号前是宿主机目录，冒号后是容器内的目录。给已有容器改名时，我用的是 `rename`。
+创建容器时，我会先定名称，再看端口、挂载目录和环境变量。读挂载关系时，冒号左边是宿主机目录，右边是容器内的目录。给已有容器改名时，我用的是 `rename`。
+
+交互终端要用到两项设置。`-i` 保持标准输入打开，`-t` 分配一个伪终端。下面的 `－i－t` 连写成了全角横线，容器名和要运行的程序之间还少了镜像名。
 
 ```text
 	docker run －i－t --name <name> 	/bin/bash //-d守护进程，-p指定端口映射，-P映射所有容器端口； -v 将目录挂载到本地 注：冒号":"前面的目录是宿主机目录，后面的目录是容器内目录。-e传参配置环境参数； --link 链接容器
 ```
 
 ### 查看容器进程和 IP 地址
+
+第一行记的是查看容器的选项，其中 `－a` 也用了全角横线。第二行把容器名称和各自的网络地址放在一起输出。
 
 ```text
   	 docker  ps －a -l  <name>
@@ -81,19 +85,21 @@ Docker 用 Go 编写，按 Apache 2.0 协议开源。刚接触容器时，我先
 
 ### 查看日志和进程
 
-先看容器日志。
+先看日志。`docker logs` 后面要给的是容器名或容器 ID。下面的 `<image>` 容易误导人，同一个镜像可以启动多个容器，每个容器都有自己的日志。
 
 ```text
 	docker logs <image>
 ```
 
-再看容器中的进程。
+再对照同一个容器里正在运行的进程。
 
 ```text
     docker top <name>
 ```
 
 ### 在运行中的容器里执行命令
+
+第一行只记到容器名，第二行才写出了要在容器里执行的命令。
 
 ```text
 docker exec <name>
@@ -102,7 +108,7 @@ docker exec -it <name> bash //进入交互式shell
 
 ## 镜像管理与容器配置
 
-这里记的是查看本地镜像、检查配置、删除镜像、设置自启动和创建镜像时用到的命令。
+查看和删除本地镜像、给镜像打标签，我都记在这一组。打标签相当于给镜像另起一个名字，无须复制一份。中间设置自启动的那行针对已有容器。几条命令省略了操作对象，行尾中文是旁注。
 
 ```text
 	 docker images
@@ -116,7 +122,7 @@ docker exec -it <name> bash //进入交互式shell
 
 ### Docker Compose 常用子命令
 
-我把构建镜像、启动服务和查看日志时用到的子命令记在一起，方便对照配置文件查阅。
+查 Compose 时，我常把构建、启动、重启和日志几项放在一起看。下面也混有搜索镜像等 Docker 操作，井号后面是用途说明。
 
 ```bash
  search #搜索
@@ -137,6 +143,10 @@ docker exec -it <name> bash //进入交互式shell
 
 ### 用 Dockerfile 创建镜像
 
+第一行在当前目录构建镜像，并给它打上 `nginx:v3` 标签。往下看，选基础镜像用 `FROM`，指定容器启动入口用 `ENTRYPOINT`。这两个名字在下面分别写成了 `FORM` 和 `ENTRYPINT`。
+
+构建时执行的指令和容器启动时执行的程序要分清。`RUN` 属于前者。指定了入口时，`CMD` 可以给它提供默认参数。下面的方括号和注释只示意各项用途。
+
 ```bash
 docker build -t="nginx:v3" .	 ##命令用于构建一个Docker镜像，并为其指定标签为nginx:v3，镜像的构建内容来自当前目录下的Dockerfile。
 FORM  <image>:<tag>##指定容器基础依赖镜像名如 ubuntu:latest 
@@ -152,6 +162,8 @@ ONBUILD [] ##镜像触发器
 ## 网络与端口映射
 
 我会先用 `apt-get` 更新镜像里的环境，装好 `net-tools` 和 `inetutils-ping`，再查看容器使用的网络。
+
+桥接模式通过虚拟网桥联网，主机模式共享宿主机的网络。末行写的是 `node docker`。按“不设置网络”这句旁注来理解，对应的模式名是 `none`，容器内部仍有回环接口。
 
 ```text
     docker run --net=xxx//来指定容器使用的网络类型一下是参数类型
@@ -180,7 +192,7 @@ docker inspect name //看对应配置文件
 | 启动参数 `-p` | 冒号左边的宿主机端口 | 冒号右边的容器端口 |
 | 检查结果 `PortBindings` | 容器端口和协议 | 对应的 `HostPort`，也就是宿主机端口 |
 
-我想确认浏览器该访问哪个端口，就看第一行的左半边和第二行的右半边。端口发布的示例可查 [Docker 文档](https://docs.docker.com/engine/network/port-publishing/)。
+浏览器要访问的是宿主机端口，也就是表格第一行左边、第二行右边的值。端口发布的示例可查 [Docker 文档](https://docs.docker.com/engine/network/port-publishing/)。下面这条重启命令是我当时改完配置后用的。
 
 ```bash
 systemctl restart docker
@@ -192,7 +204,7 @@ systemctl restart docker
 
 ### 在容器里设置代理变量
 
-这是我用得比较多的方式。
+在容器里设置代理变量是我用得比较多的办法。下面有两组地址，读的时候注意区分协议和端口。
 
 ```bash
 export ALL_PROXY='socks5://172.17.0.1:1080'
@@ -222,7 +234,9 @@ export ALL_PROXY='socks5://127.0.0.1:1080'
 
 ### 统一配置代理
 
-我也试过把代理设为 `http://172.17.0.1:8123`，让新容器自动取得代理变量，白名单中的地址除外。下面分别是 Docker Compose、Dockerfile 和启动命令里的写法。
+我也试过把代理设为 `http://172.17.0.1:8123`，让新容器自动取得代理变量，白名单中的地址除外。
+
+下面三段换了示例地址。Docker Compose 里列的是构建参数，Dockerfile 里写的是镜像中的环境变量，最后一行在启动容器时传值。白名单配置没有列在这三段里。
 
 ```text
 ###docker-compose
@@ -239,7 +253,7 @@ docker run -e http_proxy=http://myproxy:8080 -e https_proxy=http://myproxy:8080 
 
 ## 用 Watchtower 更新容器
 
-长期运行时，我把检查间隔设为 24 小时。发现新镜像后，Watchtower 会拉取镜像、更新容器并清理旧镜像。
+我让 Watchtower 每隔 24 小时检查一次，命令里把间隔写成了秒数。发现新镜像后，它会拉取镜像、更新容器并清理旧镜像。
 
 ```bash
 docker run -d --name watchtower --restart=always -v /var/run/docker.sock:/var/run/docker.sock containrrr/watchtower --cleanup --interval 86400  
