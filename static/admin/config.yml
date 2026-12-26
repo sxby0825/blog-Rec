@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.22.0/schema/sveltia-cms.json
+# 本机可选“使用本地仓库”。线上仅接受有仓库写权限的 GitHub 用户令牌。
+app_title: Blog Rec · 文章管理
+backend:
+  name: github
+  repo: sxby0825/blog-Rec
+  branch: main
+  auth_methods: [token]
+
+media_folder: static/uploads
+public_folder: /uploads
+slug:
+  encoding: unicode
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: content/posts
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    preview_path: 'posts/{{slug}}/'
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - { name: date, label: 写作时间, widget: datetime, default: '{{now}}', input_timezone: Asia/Shanghai }
+      - { name: draft, label: 草稿, widget: boolean, default: true, hint: '草稿不在博客展示。用 GitHub 保存会提交到公开仓库 main，草稿和附件源码也会公开。本地模式只写入本机。' }
+      - { name: author, label: 作者, widget: string, required: false }
+      - { name: description, label: 描述, widget: text, required: false }
+      - { name: tags, label: 标签, widget: list, required: false }
+      - { name: categories, label: 分类, widget: list, required: false }
+      - name: body
+        label: 正文
+        widget: markdown
+        hint: '默认编辑 Markdown，也可切换到富文本。图片建议放在文章目录，保存后到博客预览。'
+        modes: [raw, rich_text]
+        # Hugo 禁止原始 HTML，图注会使 CMS 输出无法渲染的 figure 标签。
+        image_fields: [src, alt, title, link]
+        editor_components: [code-block, image, more]

@@ -1,0 +1,37 @@
+{{- /* Reserve space for diagrams before lazy loading, including linked images. */ -}}
+{{- $url := urls.Parse .Destination -}}
+{{- $src := .Destination -}}
+{{- $width := .Attributes.width -}}
+{{- $height := .Attributes.height -}}
+{{- if not (or $url.IsAbs $url.Host) -}}
+  {{- $path := strings.TrimPrefix "./" $url.Path -}}
+  {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
+    {{- $src = .RelPermalink -}}
+    {{- with $url.RawQuery }}{{ $src = printf "%s?%s" $src . }}{{ end -}}
+    {{- with $url.Fragment }}{{ $src = printf "%s#%s" $src . }}{{ end -}}
+    {{- if not (or $width $height) -}}
+      {{- if eq .MediaType.Type "image/svg+xml" -}}
+        {{- /* Only read pixel dimensions on the root element, never child shapes. */ -}}
+        {{- range findRE `<svg\b[^>]*>` .Content 1 -}}
+          {{- $w := findRESubmatch `\swidth\s*=\s*["']([1-9][0-9]*)(?:px)?["']` . 1 -}}
+          {{- $h := findRESubmatch `\sheight\s*=\s*["']([1-9][0-9]*)(?:px)?["']` . 1 -}}
+          {{- if and $w $h -}}
+            {{- $width = index $w 0 1 -}}
+            {{- $height = index $h 0 1 -}}
+          {{- end -}}
+        {{- end -}}
+      {{- else if reflect.IsImageResourceWithMeta . -}}
+        {{- $width = .Width -}}
+        {{- $height = .Height -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}" loading="lazy" decoding="async"
+  {{- with .Title }} title="{{ . }}"{{ end -}}
+  {{- with .Attributes.id }} id="{{ . }}"{{ end -}}
+  {{- with .Attributes.class }} class="{{ . }}"{{ end -}}
+  {{- with $width }} width="{{ . }}"{{ end -}}
+  {{- with $height }} height="{{ . }}"{{ end -}}
+>
+{{- /**/ -}}

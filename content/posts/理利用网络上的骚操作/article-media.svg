@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="354" viewBox="0 0 720 354" role="img" aria-labelledby="heading desc" xml:lang="zh-CN">
+<title id="heading">一张图，两份用途</title><desc id="desc">文章目录里保存正文和发布用图，另存原始文件和来源说明。</desc>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#527875" d="M0 0 12 6 0 12Z"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="354" rx="18" fill="#F4F8F6" stroke="none" stroke-width="2"/>
+<rect x="28" y="28" width="7" height="31" rx="3" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="49" y="54" fill="#183D3B" text-anchor="start" font-size="31" font-weight="700">一张图，两份用途</text>
+<text x="691" y="53" fill="#445F60" text-anchor="end" font-size="23" font-weight="500">本地留存与网页显示</text>
+<rect x="28" y="91" width="664" height="70" rx="12" fill="#183D3B" stroke="none" stroke-width="2"/>
+<text x="360" y="135.52" fill="#FFFFFF" text-anchor="middle" font-size="28" font-weight="700">整理照片或画好的示意图</text>
+<path d="M360 161V181H188 M360 181H532" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M188 181V211" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<path d="M532 181V211" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="28" y="213" width="320" height="119" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="188" y="249" fill="#265981" text-anchor="middle" font-size="27" font-weight="700">备份留底</text>
+<text x="188" y="286" fill="#183D3B" text-anchor="middle" font-size="25" font-weight="500">原图或绘图源码</text>
+<text x="188" y="319" fill="#445F60" text-anchor="middle" font-size="24" font-weight="500">作者、链接和许可</text>
+<rect x="372" y="213" width="320" height="119" rx="12" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="532" y="249" fill="#08675F" text-anchor="middle" font-size="27" font-weight="700">文章目录</text>
+<text x="532" y="286" fill="#183D3B" text-anchor="middle" font-size="25" font-weight="500">index.md + 配图</text>
+<text x="532" y="319" fill="#445F60" text-anchor="middle" font-size="24" font-weight="500">用相对路径引用</text>
+</g>
+</svg>

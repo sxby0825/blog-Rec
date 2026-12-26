@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 453" width="760" height="453" role="img" aria-labelledby="heading caption">
+  <title id="heading">从一屏图里能读出多少信息？</title>
+  <desc id="caption">照片能辨认设备，曲线能看到相对变化，文件信息能核对记录时间，三者各自有局限。</desc>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#527775"/></marker></defs>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <rect x="1" y="1" width="758" height="451" rx="18" fill="#f8fbf9" stroke="#c4d9d4"/>
+    <rect x="30" y="28" width="6" height="27" rx="3" fill="#126c62" stroke="none"/>
+    <text x="50" y="51" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">从一屏图里能读出多少信息？</text>
+    <text x="728" y="49" font-size="16" font-weight="500" fill="#4c676a" text-anchor="end">笔记示意</text>
+    <text x="122" y="96" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">当时留下的材料</text>
+    <text x="380" y="96" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">可以核对</text>
+    <text x="638" y="96" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">还不能断定</text>
+    <rect x="28" y="114" width="188" height="73" rx="12" fill="#e7f0fb" stroke="none"/>
+    <text x="122.0" y="146.5" font-size="19" font-weight="700" fill="#285b8b" text-anchor="middle">设备照片</text>
+    <text x="122.0" y="172.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">接口、按键、丝印</text>
+    <rect x="270" y="114" width="220" height="73" rx="12" fill="#e2f2ed" stroke="none"/>
+    <text x="380.0" y="146.5" font-size="19" font-weight="700" fill="#126c62" text-anchor="middle">板卡的外观</text>
+    <text x="380.0" y="172.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">具体型号和布局</text>
+    <rect x="542" y="114" width="192" height="73" rx="12" fill="#fff1da" stroke="none"/>
+    <text x="638.0" y="146.5" font-size="19" font-weight="700" fill="#955221" text-anchor="middle">整套实验的条件</text>
+    <text x="638.0" y="172.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">天线、线材、环境</text>
+    <path d="M225 150 h35" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <path d="M499 150 h33" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <rect x="28" y="205" width="188" height="73" rx="12" fill="#e7f0fb" stroke="none"/>
+    <text x="122.0" y="237.5" font-size="19" font-weight="700" fill="#285b8b" text-anchor="middle">相对增益曲线</text>
+    <text x="122.0" y="263.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">图中有一处突起</text>
+    <rect x="270" y="205" width="220" height="73" rx="12" fill="#e2f2ed" stroke="none"/>
+    <text x="380.0" y="237.5" font-size="19" font-weight="700" fill="#126c62" text-anchor="middle">同一画面内的差异</text>
+    <text x="380.0" y="263.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">纵轴单位是 dB</text>
+    <rect x="542" y="205" width="192" height="73" rx="12" fill="#fff1da" stroke="none"/>
+    <text x="638.0" y="237.5" font-size="19" font-weight="700" fill="#955221" text-anchor="middle">信号的实际含义</text>
+    <text x="638.0" y="263.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">来源、内容和用途</text>
+    <path d="M225 241 h35" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <path d="M499 241 h33" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <rect x="28" y="296" width="188" height="73" rx="12" fill="#e7f0fb" stroke="none"/>
+    <text x="122.0" y="328.5" font-size="19" font-weight="700" fill="#285b8b" text-anchor="middle">记录文件</text>
+    <text x="122.0" y="354.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">名称、时间、大小</text>
+    <rect x="270" y="296" width="220" height="73" rx="12" fill="#e2f2ed" stroke="none"/>
+    <text x="380.0" y="328.5" font-size="19" font-weight="700" fill="#126c62" text-anchor="middle">保存时的基本信息</text>
+    <text x="380.0" y="354.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">能否与笔记对应</text>
+    <rect x="542" y="296" width="192" height="73" rx="12" fill="#fff1da" stroke="none"/>
+    <text x="638.0" y="328.5" font-size="19" font-weight="700" fill="#955221" text-anchor="middle">能否重复观察</text>
+    <text x="638.0" y="354.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">还需要完整的条件</text>
+    <path d="M225 332 h35" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <path d="M499 332 h33" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <text x="380" y="424" font-size="17" font-weight="500" fill="#4c676a" text-anchor="middle">设备照片、观察结果和自己的解读，分开保存。</text>
+  </g>
+</svg>

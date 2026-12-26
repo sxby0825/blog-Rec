@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450" viewBox="0 0 720 450" role="img" aria-labelledby="heading desc" xml:lang="zh-CN">
+<title id="heading">谁来当网关？</title><desc id="desc">二层转发时网关在爱快。三层路由时网关在交换机，爱快需有返回内网的路由。</desc>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#527875" d="M0 0 12 6 0 12Z"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="450" rx="18" fill="#F4F8F6" stroke="none" stroke-width="2"/>
+<rect x="28" y="28" width="7" height="31" rx="3" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="49" y="54" fill="#183D3B" text-anchor="start" font-size="31" font-weight="700">谁来当网关？</text>
+<text x="691" y="53" fill="#445F60" text-anchor="end" font-size="23" font-weight="500">二层与三层接入对照</text>
+<text x="188" y="107" fill="#445F60" text-anchor="middle" font-size="27" font-weight="600">交换机只做二层</text>
+<path d="M188 162V389" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="28" y="128" width="320" height="87" rx="12" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="188" y="164.5" fill="#08675F" text-anchor="middle" font-size="29" font-weight="700">网关在爱快</text>
+<text x="188" y="199.5" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">LAN 口</text>
+<rect x="28" y="249" width="320" height="87" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="188" y="285.5" fill="#08675F" text-anchor="middle" font-size="29" font-weight="700">交换机</text>
+<text x="188" y="320.5" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">Trunk 上联</text>
+<rect x="28" y="369" width="320" height="56" rx="12" fill="#E5EAE9" stroke="none" stroke-width="2"/>
+<text x="188" y="405.84" fill="#183D3B" text-anchor="middle" font-size="26" font-weight="700">终端</text>
+<text x="532" y="107" fill="#445F60" text-anchor="middle" font-size="27" font-weight="600">交换机做三层</text>
+<path d="M532 162V389" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="372" y="128" width="320" height="87" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="532" y="164.5" fill="#265981" text-anchor="middle" font-size="29" font-weight="700">爱快</text>
+<text x="532" y="199.5" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">回程路由指向内网</text>
+<rect x="372" y="249" width="320" height="87" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="532" y="285.5" fill="#265981" text-anchor="middle" font-size="29" font-weight="700">网关在交换机</text>
+<text x="532" y="320.5" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">VLAN 接口</text>
+<rect x="372" y="369" width="320" height="56" rx="12" fill="#E5EAE9" stroke="none" stroke-width="2"/>
+<text x="532" y="405.84" fill="#183D3B" text-anchor="middle" font-size="26" font-weight="700">终端</text>
+</g>
+</svg>

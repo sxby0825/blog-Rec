@@ -1,0 +1,95 @@
+/* PaperMod takes care of navigation, theme switching, lists and typography. */
+:root {
+  --theme: #fafaf7;
+  --entry: #fff;
+  --primary: #1b322f;
+  --secondary: #596b68;
+  --content: #263c39;
+  --border: #dce3de;
+  --code-bg: #eef1ec;
+  --accent: #176b60;
+  --header-height: 78px;
+  --nav-width: 960px;
+  --main-width: 800px;
+}
+:root[data-theme="dark"] {
+  --theme: #14201f;
+  --entry: #1b2b29;
+  --primary: #f2f5ef;
+  --secondary: #adbfba;
+  --content: #d7e1dc;
+  --border: #334642;
+  --code-bg: #223632;
+  --accent: #8cd5bd;
+}
+body { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+body.list { background: var(--theme); }
+.header { border-bottom: 1px solid var(--border); }
+.header-nav { align-items: center; }
+.header .logo { display: contents; }
+.header .logo > a { letter-spacing: -.035em; }
+.header .logo-switches { order: 2; min-height: 0; }
+.theme-toggle { display: grid; place-items: center; padding: 6px; }
+.menu { margin-left: auto; gap: 32px; }
+.menu a { font-size: 15px; }
+.menu .active, .menu a:hover, .theme-toggle:hover, .post-entry:hover h2 { color: var(--accent); }
+.menu .active { text-underline-offset: 8px; font-weight: 650; }
+.main:has(.journal-intro) { max-width: calc(var(--nav-width) + var(--gap) * 2); }
+.journal-intro { display: grid; grid-template-columns: 47% 53%; align-items: center; margin: 18px 0 46px; }
+.journal-intro h1 { font-size: clamp(34px, 4vw, 52px); letter-spacing: .035em; line-height: 1.35; }
+.journal-intro p { color: var(--secondary); font-size: 17px; line-height: 1.85; margin: 14px 0 22px; max-width: 21em; text-wrap: pretty; }
+.journal-intro img { width: 100%; height: auto; }
+[data-theme="dark"] .journal-intro img { filter: brightness(.86) saturate(.85); }
+.feed-link, .latest-heading a { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 550; color: var(--accent); }
+.feed-link:hover, .latest-heading a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.latest-heading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.latest-heading h2 { font-size: 21px; }
+.latest-heading span { font-size: 18px; }
+.post-entry { padding: 26px 0 28px; margin: 0; background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
+.post-entry:hover, .post-entry:focus-within { transform: none; }
+.post-entry h2 { font-size: 23px; line-height: 1.55; transition: color .15s; }
+.post-entry .entry-content { margin: 10px 0 14px; font-size: 16px; line-height: 1.75; }
+.entry-footer { font-variant-numeric: tabular-nums; }
+.page-footer { margin-top: var(--gap); }
+.post-content { line-height: 1.9; overflow-wrap: anywhere; }
+.post-content a, .terms-tags a:hover { color: var(--accent); }
+details.toc .inner {
+  max-height: min(55vh, 34rem);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  /* Leave space for list markers inside the scrollable area. */
+  margin-inline: 1rem;
+  padding-inline: 1.4rem .5rem;
+}
+.post-content :is(h2, h3, h4) { scroll-margin-top: 1rem; }
+/* Keep long device commands readable. PaperMod scrolls wide tables horizontally. */
+.post-content > table { font-size: 1rem; word-break: normal; }
+.post-content > table th { background: var(--code-bg); }
+.post-content > table :is(td, th) { vertical-align: top; }
+.post-content > table:has(th:nth-child(3)) :is(td, th) { min-width: 9.5rem; }
+.post-content > table :is(td, th) code { font-size: .9em; white-space: pre-wrap; }
+@media (max-width: 670px) {
+  :root { --header-height: 66px; }
+  .header-nav { gap: 12px; }
+  .header .logo > a { font-size: 20px; gap: 6px; }
+  .logo > a img { width: 26px; height: 26px; }
+  .menu { gap: 15px; }
+  .menu a { font-size: 14px; }
+  .theme-toggle { padding: 2px; }
+  .journal-intro { grid-template-columns: 1fr; margin: 26px 0; }
+  .journal-intro img { width: min(96%, 390px); margin: 0 auto; }
+  .journal-intro p { font-size: 16px; margin: 10px 0 14px; }
+  .post-entry h2, .latest-heading h2 { font-size: 20px; }
+  .post-entry .entry-content { font-size: 15px; }
+  .post-title, .page-header h1 { font-size: 30px; }
+  .post-content { font-size: 17px; line-height: 1.85; }
+  .post-content h2 { font-size: 25px; }
+  .post-content h3 { font-size: 21px; }
+  .post-content > table { font-size: 15px; }
+}
+@media (max-width: 385px) {
+  .header-nav { gap: 8px; }
+  .menu { gap: 10px; }
+  .header .logo > a { font-size: 17px; }
+  .logo > a img { width: 22px; height: 22px; }
+}

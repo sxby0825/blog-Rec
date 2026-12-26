@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="381" viewBox="0 0 720 381" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<title id="title">四块等容量磁盘怎么分</title>
+<desc id="desc">左边是四盘 RAID 10，A、B 两份数据各有一份镜像。右边表示四盘 RAID 5 各条带的校验块分布。</desc>
+<defs><marker id="tip" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5.5 0 11Z" fill="#48686a"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="381" rx="18" fill="#f4f8f6" stroke="none" stroke-width="2"/>
+<rect x="24" y="24" width="7" height="32" rx="3" fill="#075f57" stroke="none" stroke-width="2"/>
+<text x="46" y="51" font-size="29" font-weight="700" fill="#173c3a" text-anchor="start">四块等容量磁盘怎么分</text>
+<rect x="24" y="78" width="328" height="279" rx="13" fill="white" stroke="#dae5e2" stroke-width="2"/>
+<text x="188" y="115" font-size="26" font-weight="700" fill="#173c3a" text-anchor="middle">RAID 10</text>
+<rect x="41" y="133" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="75" y="162" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">A</text>
+<rect x="41" y="180" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="75" y="209" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">C</text>
+<rect x="41" y="227" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="75" y="256" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">E</text>
+<rect x="116" y="133" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="150" y="162" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">A</text>
+<rect x="116" y="180" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="150" y="209" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">C</text>
+<rect x="116" y="227" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="150" y="256" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">E</text>
+<rect x="191" y="133" width="68" height="41" rx="6" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="225" y="162" font-size="25" font-weight="700" fill="#1d5183" text-anchor="middle">B</text>
+<rect x="191" y="180" width="68" height="41" rx="6" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="225" y="209" font-size="25" font-weight="700" fill="#1d5183" text-anchor="middle">D</text>
+<rect x="191" y="227" width="68" height="41" rx="6" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="225" y="256" font-size="25" font-weight="700" fill="#1d5183" text-anchor="middle">F</text>
+<rect x="266" y="133" width="68" height="41" rx="6" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="300" y="162" font-size="25" font-weight="700" fill="#1d5183" text-anchor="middle">B</text>
+<rect x="266" y="180" width="68" height="41" rx="6" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="300" y="209" font-size="25" font-weight="700" fill="#1d5183" text-anchor="middle">D</text>
+<rect x="266" y="227" width="68" height="41" rx="6" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="300" y="256" font-size="25" font-weight="700" fill="#1d5183" text-anchor="middle">F</text>
+<text x="188" y="313" font-size="24" font-weight="650" fill="#173c3a" text-anchor="middle">两组镜像</text>
+<rect x="368" y="78" width="328" height="279" rx="13" fill="white" stroke="#dae5e2" stroke-width="2"/>
+<text x="532" y="115" font-size="26" font-weight="700" fill="#173c3a" text-anchor="middle">RAID 5</text>
+<rect x="385" y="133" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="419" y="162" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">A</text>
+<rect x="385" y="180" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="419" y="209" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">D</text>
+<rect x="385" y="227" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="419" y="256" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">G</text>
+<rect x="460" y="133" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="494" y="162" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">B</text>
+<rect x="460" y="180" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="494" y="209" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">E</text>
+<rect x="460" y="227" width="68" height="41" rx="6" fill="#fae6ca" stroke="none" stroke-width="2"/>
+<text x="494" y="256" font-size="25" font-weight="700" fill="#95451e" text-anchor="middle">P</text>
+<rect x="535" y="133" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="569" y="162" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">C</text>
+<rect x="535" y="180" width="68" height="41" rx="6" fill="#fae6ca" stroke="none" stroke-width="2"/>
+<text x="569" y="209" font-size="25" font-weight="700" fill="#95451e" text-anchor="middle">P</text>
+<rect x="535" y="227" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="569" y="256" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">H</text>
+<rect x="610" y="133" width="68" height="41" rx="6" fill="#fae6ca" stroke="none" stroke-width="2"/>
+<text x="644" y="162" font-size="25" font-weight="700" fill="#95451e" text-anchor="middle">P</text>
+<rect x="610" y="180" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="644" y="209" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">F</text>
+<rect x="610" y="227" width="68" height="41" rx="6" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="644" y="256" font-size="25" font-weight="700" fill="#075f57" text-anchor="middle">I</text>
+<text x="532" y="313" font-size="24" font-weight="650" fill="#173c3a" text-anchor="middle">校验块分散存放</text>
+</g>
+</svg>

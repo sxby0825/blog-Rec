@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="514" viewBox="0 0 720 514" role="img" aria-labelledby="heading desc" xml:lang="zh-CN">
+<title id="heading">从客户端到数据层</title><desc id="desc">Web 和移动客户端经网关访问四项服务，底部列出数据和运维组件，协议标注为例。</desc>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#527875" d="M0 0 12 6 0 12Z"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="514" rx="18" fill="#F4F8F6" stroke="none" stroke-width="2"/>
+<rect x="28" y="28" width="7" height="31" rx="3" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="49" y="54" fill="#183D3B" text-anchor="start" font-size="31" font-weight="700">从客户端到数据层</text>
+<text x="691" y="53" fill="#445F60" text-anchor="end" font-size="23" font-weight="500">微服务分层练习</text>
+<rect x="28" y="86" width="310" height="62" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="183" y="126.86" fill="#265981" text-anchor="middle" font-size="29" font-weight="700">Web 客户端</text>
+<rect x="382" y="86" width="310" height="62" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="537" y="126.86" fill="#265981" text-anchor="middle" font-size="29" font-weight="700">移动客户端</text>
+<path d="M183 149V191" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<path d="M537 149V191" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<text x="360" y="181" fill="#445F60" text-anchor="middle" font-size="24" font-weight="600">HTTPS / REST</text>
+<rect x="28" y="195" width="664" height="58" rx="12" fill="#183D3B" stroke="none" stroke-width="2"/>
+<text x="360" y="233.18" fill="#FFFFFF" text-anchor="middle" font-size="27" font-weight="700">API 网关  ·  认证与请求路由</text>
+<path d="M106 253V292" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="28" y="295" width="157" height="58" rx="12" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="106.5" y="332.84" fill="#08675F" text-anchor="middle" font-size="26" font-weight="700">用户服务</text>
+<path d="M275 253V292" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="197" y="295" width="157" height="58" rx="12" fill="#FCE8D2" stroke="none" stroke-width="2"/>
+<text x="275.5" y="332.84" fill="#984A1C" text-anchor="middle" font-size="26" font-weight="700">订单服务</text>
+<path d="M444 253V292" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="366" y="295" width="157" height="58" rx="12" fill="#EDE5FA" stroke="none" stroke-width="2"/>
+<text x="444.5" y="332.84" fill="#59437C" text-anchor="middle" font-size="26" font-weight="700">支付服务</text>
+<path d="M613 253V292" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="535" y="295" width="157" height="58" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="613.5" y="332.84" fill="#265981" text-anchor="middle" font-size="26" font-weight="700">商品服务</text>
+<text x="360" y="282" fill="#445F60" text-anchor="middle" font-size="21" font-weight="600">gRPC</text>
+<path d="M106 354V372H614V354 M275 354V372 M444 354V372" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360 372V391" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="28" y="394" width="664" height="54" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="360" y="429.84" fill="#183D3B" text-anchor="middle" font-size="26" font-weight="700">MySQL    ·    Redis    ·    Elasticsearch</text>
+<text x="360" y="489" fill="#445F60" text-anchor="middle" font-size="25" font-weight="600">Prometheus 监控      /      Kubernetes 编排</text>
+</g>
+</svg>

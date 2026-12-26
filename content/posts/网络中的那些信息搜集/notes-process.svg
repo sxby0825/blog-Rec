@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 635" width="760" height="635" role="img" aria-labelledby="heading caption">
+  <title id="heading">我把收集资料拆成六件事</title>
+  <desc id="caption">按旧笔记的六个环节重画，从明确目的、选择来源、理解、应用、查漏到复盘。</desc>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#527775"/></marker></defs>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <rect x="1" y="1" width="758" height="633" rx="18" fill="#f8fbf9" stroke="#c4d9d4"/>
+    <rect x="30" y="28" width="6" height="27" rx="3" fill="#126c62" stroke="none"/>
+    <text x="50" y="51" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">我把收集资料拆成六件事</text>
+    <text x="728" y="49" font-size="16" font-weight="500" fill="#4c676a" text-anchor="end">按原笔记重画</text>
+    <path d="M54 107 V517" stroke="#bfd4cf" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="54" cy="107" r="19" fill="#126c62"/>
+    <text x="54" y="113" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+    <rect x="92" y="74" width="638" height="69" rx="10" fill="#fff" stroke="#bfd4cf"/>
+    <text x="112" y="102" font-size="20" font-weight="700" fill="#173b3a" text-anchor="start">说明目的</text>
+    <text x="112" y="128" font-size="17" font-weight="400" fill="#4c676a" text-anchor="start">先写下这一次具体要解决的问题。</text>
+    <circle cx="54" cy="189" r="19" fill="#126c62"/>
+    <text x="54" y="195" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+    <rect x="92" y="156" width="638" height="69" rx="10" fill="#fff" stroke="#bfd4cf"/>
+    <text x="112" y="184" font-size="20" font-weight="700" fill="#173b3a" text-anchor="start">选择来源和工具</text>
+    <text x="112" y="210" font-size="17" font-weight="400" fill="#4c676a" text-anchor="start">区分自己能直接核对的记录和别人转述的材料。</text>
+    <circle cx="54" cy="271" r="19" fill="#126c62"/>
+    <text x="54" y="277" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+    <rect x="92" y="238" width="638" height="69" rx="10" fill="#fff" stroke="#bfd4cf"/>
+    <text x="112" y="266" font-size="20" font-weight="700" fill="#173b3a" text-anchor="start">用自己的话整理</text>
+    <text x="112" y="292" font-size="17" font-weight="400" fill="#4c676a" text-anchor="start">把日期、对象、条件和出处放在一起。</text>
+    <circle cx="54" cy="353" r="19" fill="#126c62"/>
+    <text x="54" y="359" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+    <rect x="92" y="320" width="638" height="69" rx="10" fill="#fff" stroke="#bfd4cf"/>
+    <text x="112" y="348" font-size="20" font-weight="700" fill="#173b3a" text-anchor="start">带回手头的问题</text>
+    <text x="112" y="374" font-size="17" font-weight="400" fill="#4c676a" text-anchor="start">找一件小事试试，看资料能不能解释眼前的现象。</text>
+    <circle cx="54" cy="435" r="19" fill="#126c62"/>
+    <text x="54" y="441" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+    <rect x="92" y="402" width="638" height="69" rx="10" fill="#fff" stroke="#bfd4cf"/>
+    <text x="112" y="430" font-size="20" font-weight="700" fill="#173b3a" text-anchor="start">反过来问一句</text>
+    <text x="112" y="456" font-size="17" font-weight="400" fill="#4c676a" text-anchor="start">还有哪种解释？有没有少看一份记录？</text>
+    <circle cx="54" cy="517" r="19" fill="#955221"/>
+    <text x="54" y="523" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+    <rect x="92" y="484" width="638" height="69" rx="10" fill="#fff" stroke="#bfd4cf"/>
+    <text x="112" y="512" font-size="20" font-weight="700" fill="#173b3a" text-anchor="start">复盘和记录</text>
+    <text x="112" y="538" font-size="17" font-weight="400" fill="#4c676a" text-anchor="start">写清结论、疑点和下次可以省掉的步骤。</text>
+    <text x="30" y="608" font-size="17" font-weight="500" fill="#4c676a" text-anchor="start">一件事结束后，留下可复查的原文和自己写的判断。</text>
+  </g>
+</svg>

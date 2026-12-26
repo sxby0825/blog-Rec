@@ -1,0 +1,14 @@
+# Original notes and local reports (may contain private information)
+/blogmd/
+/.tools/
+/node_modules/
+/themes/PaperMod/
+/static/admin/cms/
+/public/
+/resources/_gen/
+/.hugo_build.lock
+/hugo_stats.json
+.env
+.env.*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 429" width="760" height="429" role="img" aria-labelledby="heading caption">
+  <title id="heading">同一段判断，换两种读法</title>
+  <desc id="caption">左边按文字顺序读一段判断，右边从文件是否存在分到读取内容或提示未找到，最后回到窗口。</desc>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#527775"/></marker></defs>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <rect x="1" y="1" width="758" height="427" rx="18" fill="#f8fbf9" stroke="#c4d9d4"/>
+    <rect x="30" y="28" width="6" height="27" rx="3" fill="#126c62" stroke="none"/>
+    <text x="50" y="51" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">同一段判断，换两种读法</text>
+    <text x="728" y="49" font-size="16" font-weight="500" fill="#4c676a" text-anchor="end">流程示意</text>
+    <rect x="27" y="81" width="276" height="310" rx="12" fill="#173839" stroke="none"/>
+    <text x="49" y="114" font-size="18" font-weight="700" fill="#ace1cf" text-anchor="start">按行阅读</text>
+    <text x="48" y="159" font-size="16" font-weight="500" fill="#99c8bf" text-anchor="start">01</text>
+    <text x="89" y="159" font-size="18" font-weight="400" fill="white" text-anchor="start">打开文件</text>
+    <text x="48" y="197" font-size="16" font-weight="500" fill="#99c8bf" text-anchor="start">02</text>
+    <text x="89" y="197" font-size="18" font-weight="400" fill="white" text-anchor="start">如果文件存在</text>
+    <text x="48" y="235" font-size="16" font-weight="500" fill="#99c8bf" text-anchor="start">03</text>
+    <text x="111" y="235" font-size="18" font-weight="400" fill="white" text-anchor="start">读取内容</text>
+    <text x="48" y="273" font-size="16" font-weight="500" fill="#99c8bf" text-anchor="start">04</text>
+    <text x="89" y="273" font-size="18" font-weight="400" fill="white" text-anchor="start">否则</text>
+    <text x="48" y="311" font-size="16" font-weight="500" fill="#99c8bf" text-anchor="start">05</text>
+    <text x="111" y="311" font-size="18" font-weight="400" fill="white" text-anchor="start">提示未找到</text>
+    <text x="48" y="349" font-size="16" font-weight="500" fill="#99c8bf" text-anchor="start">06</text>
+    <text x="89" y="349" font-size="18" font-weight="400" fill="white" text-anchor="start">回到窗口</text>
+    <rect x="411" y="81" width="223" height="60" rx="12" fill="#e7f0fb" stroke="none"/>
+    <text x="522.5" y="118.0" font-size="20" font-weight="700" fill="#285b8b" text-anchor="middle">文件是否存在？</text>
+    <path d="M522 142 V170 H422 V212" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <path d="M522 170 H634 V212" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <text x="392" y="196" font-size="17" font-weight="700" fill="#126c62" text-anchor="middle">是</text>
+    <text x="663" y="196" font-size="17" font-weight="700" fill="#955221" text-anchor="middle">否</text>
+    <rect x="330" y="217" width="182" height="60" rx="12" fill="#e2f2ed" stroke="none"/>
+    <text x="421.0" y="254.0" font-size="20" font-weight="700" fill="#126c62" text-anchor="middle">读取内容</text>
+    <rect x="542" y="217" width="184" height="60" rx="12" fill="#fff1da" stroke="none"/>
+    <text x="634.0" y="254.0" font-size="20" font-weight="700" fill="#955221" text-anchor="middle">提示未找到</text>
+    <path d="M421 280 V303 H523 V330" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <path d="M634 280 V303 H523" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="411" y="335" width="223" height="56" rx="12" fill="#e7f0fb" stroke="none"/>
+    <text x="522.5" y="370.0" font-size="20" font-weight="700" fill="#285b8b" text-anchor="middle">回到窗口</text>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 300" fill="none">
+  <title>山谷里的小屋</title>
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#99c9c1"/><stop offset="1" stop-color="#e0eae0"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2=".25" y2="1">
+      <stop stop-color="#5d9690"/><stop offset="1" stop-color="#a8c7b6"/>
+    </linearGradient>
+    <g id="pine" fill="currentColor">
+      <path d="M-1 0h2v-8l11 2-8-12 6 2-7-12 5 2-5-11 3 1-6-19-6 19 3-1-5 11 5-2-7 12 6-2-8 12 11-2z"/>
+    </g>
+    <g id="grove">
+      <use href="#pine" transform="scale(.62)"/><use href="#pine" x="13"/>
+      <use href="#pine" transform="translate(25 1) scale(.77)"/>
+      <use href="#pine" transform="translate(34 3) scale(.53)"/>
+    </g>
+    <path id="bird" d="M0 0q6 0 9 5 2-5 8-7" stroke="#315952" stroke-width="1.9" stroke-linecap="round"/>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 0.16" result="noise"/>
+      <feComposite in="noise" in2="SourceGraphic" operator="in" result="texture"/>
+      <feBlend in="texture" in2="SourceGraphic" mode="soft-light"/>
+    </filter>
+  </defs>
+  <g filter="url(#grain)">
+    <circle cx="338" cy="91" r="60" fill="#f3955c"/>
+    <path stroke="#f8dcaf" stroke-width="3" stroke-linecap="round" d="M368 72h71m-94 6h42M88 127h45m-21-5h49M250 94h54"/>
+    <path fill="#ccdbca" d="m44 190 60-34 24-5 57-32 42 15 45-18 22 3 28-14 20 8 14-2 24 9 22-4 68 64z"/>
+    <path fill="#97bdb0" d="m27 186 55-25 22-2 38-23 22-4 39-30 32 21 23 7 29 18 22-5 68-32 30 9 32 27 30 25 15 17-211 17z"/>
+    <path fill="url(#ridge)" d="m80 186 67-17 25-14 12 1 25-17 13-2 32-20 19 14 24 6 54 22 32-3 77 35-202 19z"/>
+    <path fill="#67978d" d="m230 190 47-17 47-11 26-14 21-3 64-29 22 22 28 56z"/>
+    <path fill="#377870" d="m26 187 69-16 34-20 33 9 32 17 23 6 27 12z"/>
+    <path fill="url(#water)" d="M24 192h464l-72 29-69 26-113 29-143-35z"/>
+    <path stroke="#f6eee0" stroke-width="2.4" stroke-linecap="round" d="M153 201h153m-98 6h43m34 5h39m-171 4h78m37 12h67m-145 6h63m-26 11h38m42-30h54m-111 42h36"/>
+    <path fill="#23605a" d="M15 194q40-26 82-17t72 9l52 11H13zm270 5 42-13 46-8 47-16 45 9 30 22-23 9z"/>
+    <g color="#23605a">
+      <use href="#grove" transform="translate(31 188) scale(.82)"/><use href="#grove" transform="translate(57 186) scale(.62)"/>
+      <use href="#grove" transform="translate(135 192) scale(.67)"/><use href="#grove" transform="translate(159 193) scale(.5)"/>
+      <use href="#grove" transform="translate(369 184) scale(.84)"/><use href="#grove" transform="translate(403 178) scale(1.2)"/>
+      <use href="#grove" transform="translate(442 181) scale(.92)"/>
+    </g>
+    <path d="M339 170v-21h8v14" fill="#21574e"/>
+    <path d="M312 184v-14l16-15 19 17v12z" fill="#fff0cb"/>
+    <path d="M341 169h24v16h-24z" fill="#985534"/>
+    <path d="m307 172 20-20h26l17 20h-30l-13-14-14 14z" fill="#ce6237"/>
+    <path fill="#183e38" d="M321 172h9v12h-9zm28 2h8v6h-8z"/>
+    <path stroke="#f8e6c2" stroke-width="2" stroke-linecap="round" d="M342 143q-7-8 4-13t-4-11"/>
+    <path fill="#123e39" d="m6 195 32-9 39 2 67 31 70 12-36 2 51 8-103 1-75-18zm289 47 51-10 62-31 43-24 39 13 13 17-47 19-73 18z"/>
+    <g color="#123e39">
+      <use href="#grove" transform="translate(40 203) scale(1.33)"/><use href="#pine" transform="translate(82 202) scale(1.95)"/>
+      <use href="#grove" transform="translate(97 216) scale(1.28)"/><use href="#grove" transform="translate(143 228) scale(.66)"/>
+      <use href="#grove" transform="translate(382 224) scale(.87)"/><use href="#grove" transform="translate(415 209) scale(1.29)"/>
+      <use href="#pine" transform="translate(462 202) scale(2.05)"/><use href="#pine" transform="translate(483 206) scale(1.15)"/>
+    </g>
+    <path fill="#f6be72" d="m136 219 42 4-23 1zm179 21 42-5-3 4zm-76-20h37l-18 3z"/>
+    <path stroke="#6b9990" stroke-width="2" stroke-linecap="round" d="M112 248h86m69 2h56m12 0h44m-190 8h28m46 5h39m-84 11h39"/>
+  </g>
+  <use href="#bird" x="200" y="59"/><use href="#bird" transform="translate(229 68) scale(.74)"/>
+  <use href="#bird" transform="translate(169 79) scale(.64)"/>
+</svg>

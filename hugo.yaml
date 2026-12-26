@@ -1,0 +1,51 @@
+# 静态发布地址。dev 和 preview 各自传入本机地址。
+baseURL: https://blog.xlmy.net/
+title: Blog Rec
+theme: PaperMod
+defaultContentLanguage: zh
+languages:
+  zh:
+    locale: zh-Hans-CN
+timeZone: Asia/Shanghai
+hasCJKLanguage: true
+enableRobotsTXT: true
+cascade:
+  - target: { path: '/404' }
+    params: { robotsNoIndex: true }
+summaryLength: 90
+pagination:
+  pagerSize: 8
+outputs:
+  home: [HTML, RSS, JSON]
+markup:
+  highlight:
+    noClasses: false
+  goldmark:
+    renderer:
+      unsafe: false
+params:
+  description: 关于编程、工具和日常生活的个人笔记。
+  mainSections: [posts]
+  defaultTheme: auto
+  DateFormat: '2006 年 1 月 2 日'
+  ShowReadingTime: true
+  ShowPostNavLinks: true
+  ShowCodeCopyButtons: true
+  ShowToc: true
+  ShowPageNums: true
+  label:
+    icon: mark.svg
+    iconHeight: 32
+  assets:
+    favicon: mark.svg
+  homeInfoParams:
+    Title: 技术与生活札记
+    Content: 记下编程心得、实用工具和日常发现。
+  search:
+    fields: [title, tags, categories, content]
+menus:
+  main:
+    - { name: 首页, url: '', weight: 10 }
+    - { name: 归档, identifier: archives, pageRef: /archives, weight: 20 }
+    - { name: 标签, identifier: tags, pageRef: /tags, weight: 30 }
+    - { name: 搜索, identifier: search, pageRef: /search, weight: 40 }

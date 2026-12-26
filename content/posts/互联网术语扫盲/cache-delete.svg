@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="501" viewBox="0 0 720 501" role="img" aria-labelledby="heading desc" xml:lang="zh-CN">
+<title id="heading">缓存删除交给谁？</title><desc id="desc">业务程序直接删缓存，或由订阅程序从 Binlog 取得变更后删除。失败时通过队列重试。</desc>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#527875" d="M0 0 12 6 0 12Z"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="501" rx="18" fill="#F4F8F6" stroke="none" stroke-width="2"/>
+<rect x="28" y="28" width="7" height="31" rx="3" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="49" y="54" fill="#183D3B" text-anchor="start" font-size="31" font-weight="700">缓存删除交给谁？</text>
+<text x="691" y="53" fill="#445F60" text-anchor="end" font-size="23" font-weight="500">两种重试思路</text>
+<rect x="28" y="90" width="664" height="66" rx="12" fill="#183D3B" stroke="none" stroke-width="2"/>
+<text x="360" y="132.86" fill="#FFFFFF" text-anchor="middle" font-size="29" font-weight="700">数据库更新</text>
+<path d="M188 157V196" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<path d="M532 157V196" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="28" y="200" width="320" height="93" rx="12" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="188" y="239.5" fill="#08675F" text-anchor="middle" font-size="29" font-weight="700">业务程序</text>
+<text x="188" y="274.5" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">拿到要删的 key</text>
+<rect x="372" y="200" width="320" height="93" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="532" y="239.5" fill="#265981" text-anchor="middle" font-size="29" font-weight="700">订阅程序</text>
+<text x="532" y="274.5" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">从 Binlog 取变更</text>
+<path d="M188 293V330" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<path d="M532 293V330" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="28" y="333" width="664" height="58" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="360" y="371.18" fill="#183D3B" text-anchor="middle" font-size="27" font-weight="700">按 key 删除缓存</text>
+<path d="M188 391V428" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<path d="M532 391V428" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="28" y="431" width="320" height="49" rx="12" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="188" y="464" fill="#08675F" text-anchor="middle" font-size="25" font-weight="700">成功就结束</text>
+<rect x="372" y="431" width="320" height="49" rx="12" fill="#FCE8D2" stroke="none" stroke-width="2"/>
+<text x="532" y="464" fill="#984A1C" text-anchor="middle" font-size="25" font-weight="700">失败交给队列重试</text>
+</g>
+</svg>

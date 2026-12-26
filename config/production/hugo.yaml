@@ -1,0 +1,23 @@
+module:
+  mounts:
+    # 让 PaperMod 通过资源管道解析 /uploads/ 图片，保留部署子目录。
+    - source: assets
+      target: assets
+    - source: static/uploads
+      target: assets/uploads
+    # 后台单独挂载，避免静态目录里的本地副本随站点发布。
+    - source: static
+      target: static
+      files: ['! admin', '! admin/**', '! **/.gitkeep']
+    - source: static/admin
+      target: static/admin
+      files:
+        - index.html
+        - config.yml
+        - cms/editor.js
+        - 'cms/assets/*-????????.{js,css,woff2,wasm}'
+
+# 撤下的文章和附件也必须从上次的构建目录中清除。
+build:
+  cleanDestinationDir:
+    enable: true

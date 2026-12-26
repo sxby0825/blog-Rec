@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="432" viewBox="0 0 720 432" role="img" aria-labelledby="heading desc" xml:lang="zh-CN">
+<title id="heading">2960 的三个端口</title><desc id="desc">F0/24 上联爱快，F0/2 对应 VLAN 2，F0/3 对应 VLAN 3。VLAN 4 只列在允许列表中。</desc>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#527875" d="M0 0 12 6 0 12Z"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="432" rx="18" fill="#F4F8F6" stroke="none" stroke-width="2"/>
+<rect x="28" y="28" width="7" height="31" rx="3" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="49" y="54" fill="#183D3B" text-anchor="start" font-size="31" font-weight="700">2960 的三个端口</text>
+<text x="691" y="53" fill="#445F60" text-anchor="end" font-size="23" font-weight="500">二层接入示例</text>
+<rect x="30" y="92" width="213" height="88" rx="12" fill="#183D3B" stroke="none" stroke-width="2"/>
+<text x="136.5" y="129" fill="#FFFFFF" text-anchor="middle" font-size="29" font-weight="700">爱快</text>
+<text x="136.5" y="164" fill="#FFFFFF" text-anchor="middle" font-size="25" font-weight="500">LAN 口</text>
+<path d="M244 136H476" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="360" y="119" fill="#08675F" text-anchor="middle" font-size="28" font-weight="700">Trunk</text>
+<rect x="478" y="92" width="212" height="88" rx="12" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="584" y="129" fill="#FFFFFF" text-anchor="middle" font-size="29" font-weight="700">2960</text>
+<text x="584" y="164" fill="#FFFFFF" text-anchor="middle" font-size="25" font-weight="500">F0/24</text>
+<path d="M584 180V213H191V244 M531 213V244" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="531" cy="213" r="5" fill="#08675F"/>
+<rect x="30" y="244" width="322" height="91" rx="12" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="191" y="282.5" fill="#08675F" text-anchor="middle" font-size="29" font-weight="700">F0/2</text>
+<text x="191" y="317.5" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">终端接入 VLAN 2</text>
+<rect x="370" y="244" width="320" height="91" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="530" y="282.5" fill="#265981" text-anchor="middle" font-size="29" font-weight="700">F0/3</text>
+<text x="530" y="317.5" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">终端接入 VLAN 3</text>
+<text x="360" y="393" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">上联允许列表还写了 VLAN 4，未列接入口。</text>
+</g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 362" width="760" height="362" role="img" aria-labelledby="heading caption">
+  <title id="heading">移动端怎样拿到一份业务数据</title>
+  <desc id="caption">Flutter 登录请求由 FastAPI 核验并返回 JWT，后续请求经过权限校验后读取 MySQL，结果返回客户端。</desc>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#527775"/></marker></defs>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <rect x="1" y="1" width="758" height="360" rx="18" fill="#f8fbf9" stroke="#c4d9d4"/>
+    <rect x="30" y="28" width="6" height="27" rx="3" fill="#126c62" stroke="none"/>
+    <text x="50" y="51" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">移动端怎样拿到一份业务数据</text>
+    <text x="728" y="49" font-size="16" font-weight="500" fill="#4c676a" text-anchor="end">按原文重绘</text>
+    <text x="122" y="96" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">Flutter</text>
+    <text x="380" y="96" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">FastAPI</text>
+    <text x="638" y="96" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">处理结果</text>
+    <rect x="28" y="114" width="188" height="73" rx="12" fill="#e7f0fb" stroke="none"/>
+    <text x="122.0" y="146.5" font-size="19" font-weight="700" fill="#285b8b" text-anchor="middle">第一次登录</text>
+    <text x="122.0" y="172.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">提交登录资料</text>
+    <rect x="270" y="114" width="220" height="73" rx="12" fill="#e2f2ed" stroke="none"/>
+    <text x="380.0" y="146.5" font-size="19" font-weight="700" fill="#126c62" text-anchor="middle">核对用户身份</text>
+    <text x="380.0" y="172.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">验证通过后生成 JWT</text>
+    <rect x="542" y="114" width="192" height="73" rx="12" fill="#fff1da" stroke="none"/>
+    <text x="638.0" y="146.5" font-size="19" font-weight="700" fill="#955221" text-anchor="middle">返回令牌</text>
+    <text x="638.0" y="172.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">客户端保存登录状态</text>
+    <path d="M225 150 h35" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <path d="M499 150 h33" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <rect x="28" y="205" width="188" height="73" rx="12" fill="#e7f0fb" stroke="none"/>
+    <text x="122.0" y="237.5" font-size="19" font-weight="700" fill="#285b8b" text-anchor="middle">再查业务数据</text>
+    <text x="122.0" y="263.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">请求携带令牌</text>
+    <rect x="270" y="205" width="220" height="73" rx="12" fill="#e2f2ed" stroke="none"/>
+    <text x="380.0" y="237.5" font-size="19" font-weight="700" fill="#126c62" text-anchor="middle">校验身份和权限</text>
+    <text x="380.0" y="263.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">确认可访问的范围</text>
+    <rect x="542" y="205" width="192" height="73" rx="12" fill="#fff1da" stroke="none"/>
+    <text x="638.0" y="237.5" font-size="19" font-weight="700" fill="#955221" text-anchor="middle">读取 MySQL</text>
+    <text x="638.0" y="263.5" font-size="16" font-weight="400" fill="#173b3a" text-anchor="middle">把结果返回给页面</text>
+    <path d="M225 241 h35" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <path d="M499 241 h33" stroke="#527775" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <text x="380" y="333" font-size="17" font-weight="500" fill="#4c676a" text-anchor="middle">Docker 和 Nginx 对应部署与入口，图中只画应用请求。</text>
+  </g>
+</svg>

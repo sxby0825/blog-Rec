@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="506" viewBox="0 0 720 506" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<title id="title">从路由读到响应体</title>
+<desc id="desc">旧例里，横幅查询和表单提交分别通过 response 和 PostApi 组织响应。两个方法都默认把 201 写进响应体的 code 字段。</desc>
+<defs><marker id="tip" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5.5 0 11Z" fill="#48686a"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="506" rx="18" fill="#f4f8f6" stroke="none" stroke-width="2"/>
+<rect x="24" y="24" width="7" height="32" rx="3" fill="#075f57" stroke="none" stroke-width="2"/>
+<text x="46" y="51" font-size="29" font-weight="700" fill="#173c3a" text-anchor="start">从路由读到响应体</text>
+<rect x="24" y="77" width="328" height="83" rx="10" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="188" y="110" font-size="26" font-weight="700" fill="#075f57" text-anchor="middle">GET</text>
+<text x="188" y="144" font-size="25" font-weight="600" fill="#075f57" text-anchor="middle" font-family="Consolas, Menlo, monospace">/banner/{banner_id}</text>
+<path d="M188 164v26" fill="none" stroke="#48686a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="24" y="196" width="328" height="84" rx="10" fill="white" stroke="#d6e3df" stroke-width="2"/>
+<text x="188" y="229" font-size="24" font-weight="500" fill="#405e60" text-anchor="middle" font-family="Consolas, Menlo, monospace">GetController</text>
+<text x="188" y="264" font-size="26" font-weight="700" fill="#075f57" text-anchor="middle" font-family="Consolas, Menlo, monospace">banner()</text>
+<path d="M188 284v27" fill="none" stroke="#48686a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="24" y="317" width="328" height="92" rx="10" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="188" y="352" font-size="26" font-weight="700" fill="#075f57" text-anchor="middle" font-family="Consolas, Menlo, monospace">response()</text>
+<text x="188" y="390" font-size="25" font-weight="500" fill="#173c3a" text-anchor="middle">data  ·  横幅查询结果</text>
+<rect x="368" y="77" width="328" height="83" rx="10" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="532" y="110" font-size="26" font-weight="700" fill="#1d5183" text-anchor="middle">POST</text>
+<text x="532" y="144" font-size="25" font-weight="600" fill="#1d5183" text-anchor="middle" font-family="Consolas, Menlo, monospace">/book</text>
+<path d="M532 164v26" fill="none" stroke="#48686a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="368" y="196" width="328" height="84" rx="10" fill="white" stroke="#d6e3df" stroke-width="2"/>
+<text x="532" y="229" font-size="24" font-weight="500" fill="#405e60" text-anchor="middle" font-family="Consolas, Menlo, monospace">Bookrequest</text>
+<text x="532" y="264" font-size="26" font-weight="700" fill="#1d5183" text-anchor="middle" font-family="Consolas, Menlo, monospace">Book()</text>
+<path d="M532 284v27" fill="none" stroke="#48686a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="368" y="317" width="328" height="92" rx="10" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="532" y="352" font-size="26" font-weight="700" fill="#1d5183" text-anchor="middle" font-family="Consolas, Menlo, monospace">PostApi()</text>
+<text x="532" y="390" font-size="25" font-weight="500" fill="#173c3a" text-anchor="middle">data  ·  “提交成功”</text>
+<rect x="24" y="429" width="672" height="55" rx="10" fill="#fae6ca" stroke="none" stroke-width="2"/>
+<text x="360" y="465" font-size="24" font-weight="600" fill="#95451e" text-anchor="middle">两段代码都把 201 写进了响应体的 code 字段</text>
+</g>
+</svg>

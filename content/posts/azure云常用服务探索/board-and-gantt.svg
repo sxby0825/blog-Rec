@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" role="img" aria-labelledby="heading desc" xml:lang="zh-CN">
+<title id="heading">同一次上线，两种看法</title><desc id="desc">看板列出各项任务的当前状态。甘特图用每个任务对应的横条标出时间范围。</desc>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#527875" d="M0 0 12 6 0 12Z"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="440" rx="18" fill="#F4F8F6" stroke="none" stroke-width="2"/>
+<rect x="28" y="28" width="7" height="31" rx="3" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="49" y="54" fill="#183D3B" text-anchor="start" font-size="31" font-weight="700">同一次上线，两种看法</text>
+<text x="691" y="53" fill="#445F60" text-anchor="end" font-size="23" font-weight="500">示例排期</text>
+<rect x="28" y="88" width="212" height="92" rx="12" fill="#FCE8D2" stroke="none" stroke-width="2"/>
+<text x="134" y="127" fill="#984A1C" text-anchor="middle" font-size="27" font-weight="700">待办</text>
+<text x="134" y="162" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">发布</text>
+<rect x="254" y="88" width="212" height="92" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="360" y="127" fill="#265981" text-anchor="middle" font-size="27" font-weight="700">进行中</text>
+<text x="360" y="162" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">测试</text>
+<rect x="480" y="88" width="212" height="92" rx="12" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="586" y="127" fill="#08675F" text-anchor="middle" font-size="27" font-weight="700">已完成</text>
+<text x="586" y="162" fill="#445F60" text-anchor="middle" font-size="25" font-weight="500">开发</text>
+<rect x="28" y="204" width="664" height="210" rx="12" fill="#FFFFFF" stroke="#D3E1DD" stroke-width="2"/>
+<text x="243" y="246" fill="#445F60" text-anchor="middle" font-size="24" font-weight="500">周一</text>
+<path d="M196 264V396" fill="none" stroke="#D3E1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="337" y="246" fill="#445F60" text-anchor="middle" font-size="24" font-weight="500">周二</text>
+<path d="M290 264V396" fill="none" stroke="#D3E1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="431" y="246" fill="#445F60" text-anchor="middle" font-size="24" font-weight="500">周三</text>
+<path d="M384 264V396" fill="none" stroke="#D3E1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="525" y="246" fill="#445F60" text-anchor="middle" font-size="24" font-weight="500">周四</text>
+<path d="M478 264V396" fill="none" stroke="#D3E1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="619" y="246" fill="#445F60" text-anchor="middle" font-size="24" font-weight="500">周五</text>
+<path d="M572 264V396" fill="none" stroke="#D3E1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="61" y="294" fill="#183D3B" text-anchor="start" font-size="25" font-weight="600">开发</text>
+<rect x="202" y="270" width="176" height="27" rx="6" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="61" y="339" fill="#183D3B" text-anchor="start" font-size="25" font-weight="600">测试</text>
+<rect x="390" y="315" width="176" height="27" rx="6" fill="#265981" stroke="none" stroke-width="2"/>
+<text x="61" y="384" fill="#183D3B" text-anchor="start" font-size="25" font-weight="600">发布</text>
+<rect x="578" y="360" width="82" height="27" rx="6" fill="#984A1C" stroke="none" stroke-width="2"/>
+</g>
+</svg>

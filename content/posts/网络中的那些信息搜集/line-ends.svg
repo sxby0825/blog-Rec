@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="362" viewBox="0 0 720 362" role="img" aria-labelledby="heading desc" xml:lang="zh-CN">
+<title id="heading">把光标放在每一行末尾</title><desc id="desc">三个标题长短不同，光标分别停在最后一个字后面，同时补上待校对标记。</desc>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#527875" d="M0 0 12 6 0 12Z"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="362" rx="18" fill="#F4F8F6" stroke="none" stroke-width="2"/>
+<rect x="28" y="28" width="7" height="31" rx="3" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="49" y="54" fill="#183D3B" text-anchor="start" font-size="31" font-weight="700">把光标放在每一行末尾</text>
+<text x="691" y="53" fill="#445F60" text-anchor="end" font-size="23" font-weight="500">多光标编辑</text>
+<rect x="27" y="90" width="246" height="240" rx="12" fill="#FFFFFF" stroke="#D3E1DD" stroke-width="2"/>
+<rect x="348" y="90" width="345" height="240" rx="12" fill="#FFFFFF" stroke="#D3E1DD" stroke-width="2"/>
+<text x="55" y="136" fill="#445F60" text-anchor="start" font-size="25" font-weight="600">选中三行</text>
+<text x="380" y="136" fill="#445F60" text-anchor="start" font-size="25" font-weight="600">一次输入</text>
+<path d="M282 211H338" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<text x="55" y="192" fill="#183D3B" text-anchor="start" font-size="28" font-weight="600">前言</text>
+<path d="M115 166v34" fill="none" stroke="#984A1C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="380" y="192" fill="#183D3B" text-anchor="start" font-size="28" font-weight="600">前言</text>
+<rect x="441" y="161" width="157" height="42" rx="5" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="443" y="192" fill="#08675F" text-anchor="start" font-size="27" font-weight="600">（待校对）</text>
+<text x="55" y="246" fill="#183D3B" text-anchor="start" font-size="28" font-weight="600">测试环境</text>
+<path d="M171 220v34" fill="none" stroke="#984A1C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="380" y="246" fill="#183D3B" text-anchor="start" font-size="28" font-weight="600">测试环境</text>
+<rect x="497" y="215" width="157" height="42" rx="5" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="499" y="246" fill="#08675F" text-anchor="start" font-size="27" font-weight="600">（待校对）</text>
+<text x="55" y="300" fill="#183D3B" text-anchor="start" font-size="28" font-weight="600">结果</text>
+<path d="M115 274v34" fill="none" stroke="#984A1C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="380" y="300" fill="#183D3B" text-anchor="start" font-size="28" font-weight="600">结果</text>
+<rect x="441" y="269" width="157" height="42" rx="5" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="443" y="300" fill="#08675F" text-anchor="start" font-size="27" font-weight="600">（待校对）</text>
+</g>
+</svg>

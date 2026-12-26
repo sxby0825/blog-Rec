@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3458.4140625 1087.3551025390625" width="3459" height="1088" role="img" aria-labelledby="title description">
+  <title id="title">FluxPanel 后端架构</title>
+  <desc id="description">原稿架构图从应用入口经管理端、移动端路由分到控制器、服务和 DAO，下方列有 MySQL、Redis、文件存储和外部 API。</desc>
+  <rect width="100%" height="100%" fill="#f9fcfb" />
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <g>
+      <marker orient="auto" markerHeight="9" markerWidth="9" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" id="end">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#516e72" />
+      </marker>
+      <g>
+        <g>
+          <g>
+            <rect height="104" width="218.6458282470703" y="492" x="3036.416664123535" fill="#e9f0f8" stroke="#9fbab6" rx="13" />
+            <g transform="translate(3050.42, 492)">
+              <text x="0" y="18" font-size="16" text-anchor="start" font-weight="700" fill="#126c62">外部服务</text>
+            </g>
+          </g>
+          <g>
+            <rect height="125.35514831542969" width="1916.4348888397217" y="954" x="1533.9791660308838" fill="#e6f3ef" stroke="#9fbab6" rx="13" />
+            <g transform="translate(1547.98, 954)">
+              <text x="0" y="18" font-size="16" text-anchor="start" font-weight="700" fill="#126c62">数据存储层</text>
+            </g>
+          </g>
+          <g>
+            <rect height="128" width="995.013011932373" y="314" x="2346.0546875" fill="#e9f0f8" stroke="#9fbab6" rx="13" />
+            <g transform="translate(2360.05, 314)">
+              <text x="0" y="18" font-size="16" text-anchor="start" font-weight="700" fill="#126c62">核心模块</text>
+            </g>
+          </g>
+          <g>
+            <rect height="125.35514831542969" width="1470.4739570617676" y="954" x="43.50520896911621" fill="#e6f3ef" stroke="#9fbab6" rx="13" />
+            <g transform="translate(709.3359375, 954)">
+              <text x="69.41" y="18" font-size="16" text-anchor="middle" font-weight="700" fill="#126c62">数据访问层 (DAOs)</text>
+            </g>
+          </g>
+          <g>
+            <rect height="104" width="1673.4791660308838" y="800" x="16" fill="#e9f0f8" stroke="#9fbab6" rx="13" />
+            <g transform="translate(789.8854150772095, 800)">
+              <text x="62.85" y="18" font-size="16" text-anchor="middle" font-weight="700" fill="#126c62">服务层 (Services)</text>
+            </g>
+          </g>
+          <g>
+            <rect height="104" width="2317.984375" y="646" x="8" fill="#e6f3ef" stroke="#9fbab6" rx="13" />
+            <g transform="translate(237.0, 646)">
+              <text x="0" y="18" font-size="16" text-anchor="start" font-weight="700" fill="#126c62">控制器层 (Controllers)</text>
+            </g>
+          </g>
+          <g>
+            <rect height="282" width="2285.5546875" y="314" x="40.5" fill="#e9f0f8" stroke="#9fbab6" rx="13" />
+            <g transform="translate(1159.27734375, 314)">
+              <text x="24.0" y="18" font-size="16" text-anchor="middle" font-weight="700" fill="#126c62">路由层</text>
+            </g>
+          </g>
+          <g>
+            <rect height="256" width="1272.7604141235352" y="8" x="1597.984375" fill="#e6f3ef" stroke="#9fbab6" rx="13" />
+            <g transform="translate(2194.3645820617676, 8)">
+              <text x="40.0" y="18" font-size="16" text-anchor="middle" font-weight="700" fill="#126c62">应用入口层</text>
+            </g>
+          </g>
+        </g>
+        <g>
+          <path d="M2531.711,111L2531.711,115.167C2531.711,119.333,2531.711,127.667,2531.711,135.333C2531.711,143,2531.711,150,2531.711,153.5L2531.711,157" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M2441.799,206.439L2307.83,216.032C2173.861,225.626,1905.923,244.813,1771.954,258.573C1637.984,272.333,1637.984,280.667,1637.984,289C1637.984,297.333,1637.984,305.667,1637.984,313.333C1637.984,321,1637.984,328,1637.984,331.5L1637.984,335" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1536.401,387.956L1444.501,396.964C1352.601,405.971,1168.8,423.985,1076.9,437.159C985,450.333,985,458.667,985,467C985,475.333,985,483.667,985,491.333C985,499,985,506,985,509.5L985,513" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1739.568,389.63L1815.804,398.359C1892.04,407.087,2044.512,424.543,2120.748,437.438C2196.984,450.333,2196.984,458.667,2196.984,467C2196.984,475.333,2196.984,483.667,2196.984,491.333C2196.984,499,2196.984,506,2196.984,509.5L2196.984,513" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M915,548.174L781.333,556.145C647.667,564.116,380.333,580.058,246.667,592.196C113,604.333,113,612.667,113,621C113,629.333,113,637.667,113,645.333C113,653,113,660,113,663.5L113,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M915,549.465L815.667,557.221C716.333,564.977,517.667,580.488,418.333,592.411C319,604.333,319,612.667,319,621C319,629.333,319,637.667,319,645.333C319,653,319,660,319,663.5L319,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M915,552.198L852.667,559.498C790.333,566.799,665.667,581.399,603.333,592.866C541,604.333,541,612.667,541,621C541,629.333,541,637.667,541,645.333C541,653,541,660,541,663.5L541,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M915,560.396L889.667,566.33C864.333,572.264,813.667,584.132,788.333,594.233C763,604.333,763,612.667,763,621C763,629.333,763,637.667,763,645.333C763,653,763,660,763,663.5L763,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M985,571L985,575.167C985,579.333,985,587.667,985,596C985,604.333,985,612.667,985,621C985,629.333,985,637.667,985,645.333C985,653,985,660,985,663.5L985,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1055,560.396L1080.333,566.33C1105.667,572.264,1156.333,584.132,1181.667,594.233C1207,604.333,1207,612.667,1207,621C1207,629.333,1207,637.667,1207,645.333C1207,653,1207,660,1207,663.5L1207,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1055,550.766L1132.997,558.305C1210.995,565.844,1366.99,580.922,1444.987,592.628C1522.984,604.333,1522.984,612.667,1522.984,621C1522.984,629.333,1522.984,637.667,1522.984,645.333C1522.984,653,1522.984,660,1522.984,663.5L1522.984,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1055,548.79L1169.997,556.658C1284.995,564.526,1514.99,580.263,1629.987,592.298C1744.984,604.333,1744.984,612.667,1744.984,621C1744.984,629.333,1744.984,637.667,1744.984,645.333C1744.984,653,1744.984,660,1744.984,663.5L1744.984,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1055,547.707L1206.997,555.756C1358.995,563.805,1662.99,579.902,1814.987,592.118C1966.984,604.333,1966.984,612.667,1966.984,621C1966.984,629.333,1966.984,637.667,1966.984,645.333C1966.984,653,1966.984,660,1966.984,663.5L1966.984,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M2196.984,571L2196.984,575.167C2196.984,579.333,2196.984,587.667,2196.984,596C2196.984,604.333,2196.984,612.667,2196.984,621C2196.984,629.333,2196.984,637.667,2196.984,645.333C2196.984,653,2196.984,660,2196.984,663.5L2196.984,667" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M113,725L113,729.167C113,733.333,113,741.667,113,750C113,758.333,113,766.667,113,775C113,783.333,113,791.667,113,799.333C113,807,113,814,113,817.5L113,821" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M319,725L319,729.167C319,733.333,319,741.667,319,750C319,758.333,319,766.667,319,775C319,783.333,319,791.667,319,799.333C319,807,319,814,319,817.5L319,821" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1522.984,725L1522.984,729.167C1522.984,733.333,1522.984,741.667,1522.984,750C1522.984,758.333,1522.984,766.667,1522.984,775C1522.984,783.333,1522.984,791.667,1522.984,799.333C1522.984,807,1522.984,814,1522.984,817.5L1522.984,821" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1207,725L1207,729.167C1207,733.333,1207,741.667,1207,750C1207,758.333,1207,766.667,1207,775C1207,783.333,1207,791.667,1207,799.333C1207,807,1207,814,1207,817.5L1207,821" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M113,879L113,883.167C113,887.333,113,895.667,113,904C113,912.333,113,920.667,113,929C113,937.333,113,945.667,122.343,955.437C131.685,965.207,150.37,976.413,159.713,982.017L169.055,987.62" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M319,879L319,883.167C319,887.333,319,895.667,319,904C319,912.333,319,920.667,319,929C319,937.333,319,945.667,309.938,955.429C300.876,965.192,282.752,976.384,273.691,981.98L264.629,987.576" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1466.91,879L1458.257,883.167C1449.603,887.333,1432.296,895.667,1423.643,904C1414.99,912.333,1414.99,920.667,1414.99,929C1414.99,937.333,1414.99,945.667,1414.99,955.113C1414.99,964.559,1414.99,975.118,1414.99,980.398L1414.99,985.678" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1207,879L1207,883.167C1207,887.333,1207,895.667,1207,904C1207,912.333,1207,920.667,1207,929C1207,937.333,1207,945.667,1207,955.113C1207,964.559,1207,975.118,1207,980.398L1207,985.678" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M2477.686,239L2471.914,243.167C2466.142,247.333,2454.598,255.667,2448.827,264C2443.055,272.333,2443.055,280.667,2443.055,289C2443.055,297.333,2443.055,305.667,2443.055,313.333C2443.055,321,2443.055,328,2443.055,331.5L2443.055,335" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M2595.825,239L2602.675,243.167C2609.525,247.333,2623.225,255.667,2630.075,264C2636.924,272.333,2636.924,280.667,2636.924,289C2636.924,297.333,2636.924,305.667,2636.924,313.333C2636.924,321,2636.924,328,2636.924,331.5L2636.924,335" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M2621.622,218.472L2658.557,226.06C2695.492,233.648,2769.362,248.824,2806.297,260.579C2843.232,272.333,2843.232,280.667,2843.232,289C2843.232,297.333,2843.232,305.667,2843.232,313.333C2843.232,321,2843.232,328,2843.232,331.5L2843.232,335" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M3146.93,221.934L3127.386,228.945C3107.843,235.956,3068.756,249.978,3049.213,261.156C3029.669,272.333,3029.669,280.667,3029.669,289C3029.669,297.333,3029.669,305.667,3029.669,313.333C3029.669,321,3029.669,328,3029.669,331.5L3029.669,335" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M2458.922,879L2458.922,883.167C2458.922,887.333,2458.922,895.667,2458.922,904C2458.922,912.333,2458.922,920.667,2458.922,929C2458.922,937.333,2458.922,945.667,2575.084,959.416C2691.247,973.166,2923.572,992.332,3039.734,1001.915L3155.896,1011.498" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M3269.211,223.951L3286.25,230.626C3303.289,237.301,3337.367,250.65,3354.406,261.492C3371.445,272.333,3371.445,280.667,3371.445,289C3371.445,297.333,3371.445,305.667,3371.445,320.5C3371.445,335.333,3371.445,356.667,3371.445,378C3371.445,399.333,3371.445,420.667,3371.445,435.5C3371.445,450.333,3371.445,458.667,3371.445,467C3371.445,475.333,3371.445,483.667,3371.445,496.5C3371.445,509.333,3371.445,526.667,3371.445,544C3371.445,561.333,3371.445,578.667,3371.445,591.5C3371.445,604.333,3371.445,612.667,3371.445,621C3371.445,629.333,3371.445,637.667,3371.445,650.5C3371.445,663.333,3371.445,680.667,3371.445,698C3371.445,715.333,3371.445,732.667,3371.445,745.5C3371.445,758.333,3371.445,766.667,3371.445,775C3371.445,783.333,3371.445,791.667,3371.445,804.5C3371.445,817.333,3371.445,834.667,3371.445,852C3371.445,869.333,3371.445,886.667,3371.445,899.5C3371.445,912.333,3371.445,920.667,3371.445,929C3371.445,937.333,3371.445,945.667,3371.445,953.782C3371.445,961.897,3371.445,969.794,3371.445,973.743L3371.445,977.691" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M1579.059,879L1587.712,883.167C1596.365,887.333,1613.672,895.667,1622.326,904C1630.979,912.333,1630.979,920.667,1630.979,929C1630.979,937.333,1630.979,945.667,1630.979,955.113C1630.979,964.559,1630.979,975.118,1630.979,980.398L1630.979,985.678" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M3174.232,417L3169.483,421.167C3164.734,425.333,3155.237,433.667,3150.488,442C3145.74,450.333,3145.74,458.667,3145.74,467C3145.74,475.333,3145.74,483.667,3145.74,491.333C3145.74,499,3145.74,506,3145.74,509.5L3145.74,513" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+          <path d="M3253.038,417L3256.709,421.167C3260.379,425.333,3267.721,433.667,3271.392,442C3275.062,450.333,3275.062,458.667,3275.062,467C3275.062,475.333,3275.062,483.667,3275.062,496.5C3275.062,509.333,3275.062,526.667,3275.062,544C3275.062,561.333,3275.062,578.667,3275.062,591.5C3275.062,604.333,3275.062,612.667,3275.062,621C3275.062,629.333,3275.062,637.667,3275.062,650.5C3275.062,663.333,3275.062,680.667,3275.062,698C3275.062,715.333,3275.062,732.667,3275.062,745.5C3275.062,758.333,3275.062,766.667,3275.062,775C3275.062,783.333,3275.062,791.667,3275.062,804.5C3275.062,817.333,3275.062,834.667,3275.062,852C3275.062,869.333,3275.062,886.667,3275.062,899.5C3275.062,912.333,3275.062,920.667,3275.062,929C3275.062,937.333,3275.062,945.667,3271.739,953.855C3268.415,962.044,3261.768,970.088,3258.445,974.11L3255.121,978.133" stroke="#516e72" stroke-width="1.8" fill="none" marker-end="url(#end)" />
+        </g>
+        <g>
+          <g transform="translate(2531.7109375, 72)">
+            <rect height="78" width="124" y="-39" x="-62" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-32, -24)">
+              <text x="32.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">app.py</text>
+              <text x="32.0" y="42" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">启动脚本</text>
+            </g>
+          </g>
+          <g transform="translate(2531.7109375, 200)">
+            <rect height="78" width="179.8229217529297" y="-39" x="-89.91146087646484" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-59.911460876464844, -24)">
+              <text x="59.91" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">server.py</text>
+              <text x="59.91" y="42" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">FastAPI应用入口</text>
+            </g>
+          </g>
+          <g transform="translate(1637.984375, 378)">
+            <rect height="78" width="203.1666717529297" y="-39" x="-101.58333587646484" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-71.58333587646484, -24)">
+              <text x="71.58" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">router_manager.py</text>
+              <text x="71.58" y="42" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">路由管理器</text>
+            </g>
+          </g>
+          <g transform="translate(985, 544)">
+            <rect height="54" width="140" y="-27" x="-70" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-40, -12)">
+              <text x="40.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">管理端路由</text>
+            </g>
+          </g>
+          <g transform="translate(2196.984375, 544)">
+            <rect height="54" width="140" y="-27" x="-70" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-40, -12)">
+              <text x="40.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">移动端路由</text>
+            </g>
+          </g>
+          <g transform="translate(113, 698)">
+            <rect height="54" width="140" y="-27" x="-70" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-40, -12)">
+              <text x="40.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">登录控制器</text>
+            </g>
+          </g>
+          <g transform="translate(319, 698)">
+            <rect height="54" width="172" y="-27" x="-86" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-56, -12)">
+              <text x="56.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">用户管理控制器</text>
+            </g>
+          </g>
+          <g transform="translate(541, 698)">
+            <rect height="54" width="172" y="-27" x="-86" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-56, -12)">
+              <text x="56.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">角色管理控制器</text>
+            </g>
+          </g>
+          <g transform="translate(763, 698)">
+            <rect height="54" width="172" y="-27" x="-86" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-56, -12)">
+              <text x="56.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">菜单管理控制器</text>
+            </g>
+          </g>
+          <g transform="translate(985, 698)">
+            <rect height="54" width="172" y="-27" x="-86" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-56, -12)">
+              <text x="56.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">部门管理控制器</text>
+            </g>
+          </g>
+          <g transform="translate(1207, 698)">
+            <rect height="54" width="172" y="-27" x="-86" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-56, -12)">
+              <text x="56.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">代码生成控制器</text>
+            </g>
+          </g>
+          <g transform="translate(1522.984375, 698)">
+            <rect height="54" width="172" y="-27" x="-86" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-56, -12)">
+              <text x="56.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">数据导入控制器</text>
+            </g>
+          </g>
+          <g transform="translate(1744.984375, 698)">
+            <rect height="54" width="172" y="-27" x="-86" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-56, -12)">
+              <text x="56.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">表格管理控制器</text>
+            </g>
+          </g>
+          <g transform="translate(1966.984375, 698)">
+            <rect height="54" width="172" y="-27" x="-86" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-56, -12)">
+              <text x="56.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">表单构建控制器</text>
+            </g>
+          </g>
+          <g transform="translate(2196.984375, 698)">
+            <rect height="54" width="188" y="-27" x="-94" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-64, -12)">
+              <text x="64.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">移动端登录控制器</text>
+            </g>
+          </g>
+          <g transform="translate(113, 852)">
+            <rect height="54" width="124" y="-27" x="-62" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-32, -12)">
+              <text x="32.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">登录服务</text>
+            </g>
+          </g>
+          <g transform="translate(319, 852)">
+            <rect height="54" width="124" y="-27" x="-62" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-32, -12)">
+              <text x="32.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">用户服务</text>
+            </g>
+          </g>
+          <g transform="translate(1522.984375, 852)">
+            <rect height="54" width="124" y="-27" x="-62" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-32, -12)">
+              <text x="32.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">导入服务</text>
+            </g>
+          </g>
+          <g transform="translate(1207, 852)">
+            <rect height="54" width="156" y="-27" x="-78" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-48, -12)">
+              <text x="48.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">代码生成服务</text>
+            </g>
+          </g>
+          <g transform="translate(217.50260162353516, 1016.6775741577148)">
+            <rect height="54" width="127.97917175292969" y="-27" x="-63.989585876464844" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-33.989585876464844, -12)">
+              <text x="33.99" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">用户DAO</text>
+            </g>
+          </g>
+          <g transform="translate(1414.9895839691162, 1016.6775741577148)">
+            <rect height="54" width="127.97917175292969" y="-27" x="-63.989585876464844" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-33.989585876464844, -12)">
+              <text x="33.99" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">导入DAO</text>
+            </g>
+          </g>
+          <g transform="translate(1207, 1016.6775741577148)">
+            <rect height="54" width="159.9791717529297" y="-27" x="-79.98958587646484" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-49.989585876464844, -12)">
+              <text x="49.99" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">代码生成DAO</text>
+            </g>
+          </g>
+          <g transform="translate(2443.0546875, 378)">
+            <rect height="78" width="124" y="-39" x="-62" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-32, -24)">
+              <text x="32.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">config/</text>
+              <text x="32.0" y="42" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">配置管理</text>
+            </g>
+          </g>
+          <g transform="translate(3029.6692657470703, 378)">
+            <rect height="78" width="124" y="-39" x="-62" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-32, -24)">
+              <text x="32.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">utils/</text>
+              <text x="32.0" y="42" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">工具类库</text>
+            </g>
+          </g>
+          <g transform="translate(2843.2317657470703, 378)">
+            <rect height="78" width="148.875" y="-39" x="-74.4375" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-44.4375, -24)">
+              <text x="44.44" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">exceptions/</text>
+              <text x="44.44" y="42" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">异常处理</text>
+            </g>
+          </g>
+          <g transform="translate(2636.924476623535, 378)">
+            <rect height="78" width="163.73958587646484" y="-39" x="-81.86979293823242" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-51.86979293823242, -24)">
+              <text x="51.87" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">middlewares/</text>
+              <text x="51.87" y="42" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">中间件</text>
+            </g>
+          </g>
+          <g transform="translate(3218.6796798706055, 378)">
+            <rect height="78" width="154.02083587646484" y="-39" x="-77.01041793823242" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-47.01041793823242, -24)">
+              <text x="47.01" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">mcp_server/</text>
+              <text x="47.01" y="42" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">AI集成模块</text>
+            </g>
+          </g>
+          <g transform="translate(3218.6796798706055, 1016.6775741577148)">
+            <path transform="translate(-58.796875, -37.67757310318176)" d="M0,12.11838206878784 a58.796875,12.11838206878784 0,0,0 117.59375,0 a58.796875,12.11838206878784 0,0,0 -117.59375,0 l0,51.11838206878784 a58.796875,12.11838206878784 0,0,0 117.59375,0 l0,-51.11838206878784" fill="#fff2d8" stroke="#c78840" stroke-width="1.6" />
+            <g transform="translate(-51.296875, -2)">
+              <text x="51.3" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">MySQL数据库</text>
+            </g>
+          </g>
+          <g transform="translate(3371.4453048706055, 1016.6775741577148)">
+            <path transform="translate(-43.96875, -34.986498385676555)" d="M0,10.3243322571177 a43.96875,10.3243322571177 0,0,0 87.9375,0 a43.96875,10.3243322571177 0,0,0 -87.9375,0 l0,49.3243322571177 a43.96875,10.3243322571177 0,0,0 87.9375,0 l0,-49.3243322571177" fill="#fff2d8" stroke="#c78840" stroke-width="1.6" />
+            <g transform="translate(-36.46875, -2)">
+              <text x="36.47" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">Redis缓存</text>
+            </g>
+          </g>
+          <g transform="translate(1630.9791660308838, 1016.6775741577148)">
+            <rect height="54" width="124" y="-27" x="-62" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-32, -12)">
+              <text x="32.0" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">文件存储</text>
+            </g>
+          </g>
+          <g transform="translate(3145.7395782470703, 544)">
+            <rect height="54" width="148.64583587646484" y="-27" x="-74.32291793823242" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-44.32291793823242, -12)">
+              <text x="44.32" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">OpenAI API</text>
+            </g>
+          </g>
+          <g transform="translate(3208.0703086853027, 200)">
+            <rect height="54" width="122.28125" y="-27" x="-61.140625" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-31.140625, -12)">
+              <text x="31.14" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">Services</text>
+            </g>
+          </g>
+          <g transform="translate(2458.921869277954, 852)">
+            <rect height="54" width="103.38541793823242" y="-27" x="-51.69270896911621" fill="#ffffff" stroke="#3e7873" stroke-width="1.6" rx="9" />
+            <g transform="translate(-21.69270896911621, -12)">
+              <text x="21.69" y="18" font-size="16" text-anchor="middle" font-weight="500" fill="#173b3a">DAOs</text>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

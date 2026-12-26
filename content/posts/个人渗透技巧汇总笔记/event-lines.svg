@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 368" width="760" height="368" role="img" aria-labelledby="heading caption">
+  <title id="heading">给一次异常排出时间先后</title>
+  <desc id="caption">用三条时间线对齐入口记录、应用处理和主机变化，空白的一格还需要从其他记录核对。</desc>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#527775"/></marker></defs>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <rect x="1" y="1" width="758" height="366" rx="18" fill="#f8fbf9" stroke="#c4d9d4"/>
+    <rect x="30" y="28" width="6" height="27" rx="3" fill="#126c62" stroke="none"/>
+    <text x="50" y="51" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">给一次异常排出时间先后</text>
+    <text x="728" y="49" font-size="16" font-weight="500" fill="#4c676a" text-anchor="end">示例时间</text>
+    <text x="209" y="101" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">09:10</text>
+    <path d="M209 114 V300" stroke="#bfd4cf" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+    <text x="360" y="101" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">09:12</text>
+    <path d="M360 114 V300" stroke="#bfd4cf" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+    <text x="511" y="101" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">09:14</text>
+    <path d="M511 114 V300" stroke="#bfd4cf" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+    <text x="662" y="101" font-size="17" font-weight="600" fill="#4c676a" text-anchor="middle">09:16</text>
+    <path d="M662 114 V300" stroke="#bfd4cf" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+    <text x="35" y="149" font-size="18" font-weight="600" fill="#173b3a" text-anchor="start">入口</text>
+    <path d="M113 143 H718" stroke="#bfd4cf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="150" y="124" width="118" height="38" rx="10" fill="#e7f0fb" stroke="none"/>
+    <text x="209" y="149" font-size="17" font-weight="600" fill="#285b8b" text-anchor="middle">收到请求</text>
+    <rect x="301" y="124" width="118" height="38" rx="10" fill="#e7f0fb" stroke="none"/>
+    <text x="360" y="149" font-size="17" font-weight="600" fill="#285b8b" text-anchor="middle">记录响应</text>
+    <text x="35" y="214" font-size="18" font-weight="600" fill="#173b3a" text-anchor="start">应用</text>
+    <path d="M113 208 H718" stroke="#bfd4cf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="150" y="189" width="118" height="38" rx="10" fill="#e2f2ed" stroke="none"/>
+    <text x="209" y="214" font-size="17" font-weight="600" fill="#126c62" text-anchor="middle">校验会话</text>
+    <rect x="301" y="189" width="118" height="38" rx="10" fill="#e2f2ed" stroke="none"/>
+    <text x="360" y="214" font-size="17" font-weight="600" fill="#126c62" text-anchor="middle">写入失败</text>
+    <rect x="603" y="189" width="118" height="38" rx="10" fill="#e2f2ed" stroke="none"/>
+    <text x="662" y="214" font-size="17" font-weight="600" fill="#126c62" text-anchor="middle">再次保存</text>
+    <text x="35" y="279" font-size="18" font-weight="600" fill="#173b3a" text-anchor="start">主机</text>
+    <path d="M113 273 H718" stroke="#bfd4cf" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="301" y="254" width="118" height="38" rx="10" fill="#fff1da" stroke="none"/>
+    <text x="360" y="279" font-size="17" font-weight="600" fill="#955221" text-anchor="middle">磁盘告警</text>
+    <rect x="452" y="254" width="118" height="38" rx="10" fill="#fff1da" stroke="none"/>
+    <text x="511" y="279" font-size="17" font-weight="600" fill="#955221" text-anchor="middle">清理完成</text>
+    <text x="380" y="334" font-size="17" font-weight="400" fill="#4c676a" text-anchor="middle">事件发生得近，仍要核对请求标识、设备和变更单。</text>
+  </g>
+</svg>

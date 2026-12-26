@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="364" viewBox="0 0 720 364" role="img" aria-labelledby="heading desc" xml:lang="zh-CN">
+<title id="heading">提交修改时，网站看什么？</title><desc id="desc">已登录的账号和这次操作是否符合网站的请求校验规则要分别检查。</desc>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#527875" d="M0 0 12 6 0 12Z"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="364" rx="18" fill="#F4F8F6" stroke="none" stroke-width="2"/>
+<rect x="28" y="28" width="7" height="31" rx="3" fill="#08675F" stroke="none" stroke-width="2"/>
+<text x="49" y="54" fill="#183D3B" text-anchor="start" font-size="31" font-weight="700">提交修改时，网站看什么？</text>
+<text x="691" y="53" fill="#445F60" text-anchor="end" font-size="23" font-weight="500">以修改昵称为例</text>
+<rect x="28" y="85" width="664" height="64" rx="12" fill="#183D3B" stroke="none" stroke-width="2"/>
+<text x="360" y="126.18" fill="#FFFFFF" text-anchor="middle" font-size="27" font-weight="700">用户提交新的昵称</text>
+<path d="M360 150V176H188 M360 176H532" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M188 176V205" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<path d="M532 176V205" fill="none" stroke="#527875" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="28" y="207" width="320" height="130" rx="12" fill="#DEEAF9" stroke="none" stroke-width="2"/>
+<text x="188" y="246" fill="#265981" text-anchor="middle" font-size="28" font-weight="700">登录状态</text>
+<text x="188" y="285" fill="#183D3B" text-anchor="middle" font-size="26" font-weight="550">当前是哪个账号？</text>
+<text x="188" y="320" fill="#265981" text-anchor="middle" font-size="24" font-weight="600">检查会话</text>
+<rect x="372" y="207" width="320" height="130" rx="12" fill="#D6F0E6" stroke="none" stroke-width="2"/>
+<text x="532" y="246" fill="#08675F" text-anchor="middle" font-size="28" font-weight="700">请求校验</text>
+<text x="532" y="285" fill="#183D3B" text-anchor="middle" font-size="26" font-weight="550">提交符合规则吗？</text>
+<text x="532" y="320" fill="#08675F" text-anchor="middle" font-size="24" font-weight="600">核对来源和令牌</text>
+</g>
+</svg>

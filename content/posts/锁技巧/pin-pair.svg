@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 343" width="760" height="343" role="img" aria-labelledby="heading caption">
+  <title id="heading">从侧面看一组弹子</title>
+  <desc id="caption">示意图只画出一组上弹子、下弹子和弹簧，右侧提示观察弹簧的回弹、外壳的固定位置和钥匙的齿形。</desc>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#527775"/></marker></defs>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <rect x="1" y="1" width="758" height="341" rx="18" fill="#f8fbf9" stroke="#c4d9d4"/>
+    <rect x="30" y="28" width="6" height="27" rx="3" fill="#126c62" stroke="none"/>
+    <text x="50" y="51" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">从侧面看一组弹子</text>
+    <text x="728" y="49" font-size="16" font-weight="500" fill="#4c676a" text-anchor="end">结构示意</text>
+    <rect x="29" y="82" width="296" height="224" rx="13" fill="#e7f0fb" stroke="none"/>
+    <rect x="138" y="96" width="70" height="191" rx="7" fill="#f7fbfd" stroke="#6e93a7"/>
+    <path d="M173 100 l-23 5 46 8 -46 8 46 8 -46 8 46 8 -23 5" stroke="#496672" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="147" y="151" width="52" height="53" rx="5" fill="#779aab" stroke="none"/>
+    <rect x="147" y="204" width="52" height="60" rx="5" fill="#dbab59" stroke="none"/>
+    <path d="M62 291 h225 V264 l-46 10 -65 -12 -65 16 -49 -8 Z" stroke="#955221" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M215 122 H358" stroke="#4c676a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="214" cy="122" r="4" fill="#126c62"/>
+    <text x="370" y="128" font-size="18" font-weight="700" fill="#126c62" text-anchor="start">弹簧</text>
+    <text x="460" y="128" font-size="17" font-weight="400" fill="#173b3a" text-anchor="start">受压后的回弹来自这里</text>
+    <path d="M215 177 H358" stroke="#4c676a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="214" cy="177" r="4" fill="#126c62"/>
+    <text x="370" y="183" font-size="18" font-weight="700" fill="#126c62" text-anchor="start">上弹子</text>
+    <text x="460" y="183" font-size="17" font-weight="400" fill="#173b3a" text-anchor="start">和弹簧相邻的一截</text>
+    <path d="M215 231 H358" stroke="#4c676a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="214" cy="231" r="4" fill="#126c62"/>
+    <text x="370" y="237" font-size="18" font-weight="700" fill="#126c62" text-anchor="start">下弹子</text>
+    <text x="460" y="237" font-size="17" font-weight="400" fill="#173b3a" text-anchor="start">靠近钥匙的一截</text>
+    <path d="M215 284 H358" stroke="#4c676a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="214" cy="284" r="4" fill="#126c62"/>
+    <text x="370" y="290" font-size="18" font-weight="700" fill="#126c62" text-anchor="start">钥匙</text>
+    <text x="460" y="290" font-size="17" font-weight="400" fill="#173b3a" text-anchor="start">齿形让各组弹子停在不同高度</text>
+  </g>
+</svg>

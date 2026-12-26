@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="434" viewBox="0 0 720 434" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<title id="title">两台 Nginx，三个地址</title>
+<desc id="desc">示意一次接管前后的地址关系。两台机器各有固定地址，访问者沿用同一个虚拟 IP。</desc>
+<defs><marker id="tip" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5.5 0 11Z" fill="#48686a"/></marker></defs>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="720" height="434" rx="18" fill="#f4f8f6" stroke="none" stroke-width="2"/>
+<rect x="24" y="24" width="7" height="32" rx="3" fill="#075f57" stroke="none" stroke-width="2"/>
+<text x="46" y="51" font-size="29" font-weight="700" fill="#173c3a" text-anchor="start">两台 Nginx，三个地址</text>
+<text x="691" y="51" font-size="23" font-weight="500" fill="#405e60" text-anchor="end">Keepalived</text>
+<rect x="24" y="78" width="328" height="332" rx="15" fill="white" stroke="#d9e5e1" stroke-width="2"/>
+<text x="188" y="117" font-size="27" font-weight="700" fill="#173c3a" text-anchor="middle">切换前</text>
+<rect x="37" y="137" width="302" height="56" rx="9" fill="#fae6ca" stroke="none" stroke-width="2"/>
+<text x="188" y="173" font-size="29" font-weight="700" fill="#95451e" text-anchor="middle" font-family="Consolas, Menlo, monospace">192.168.50.130</text>
+<text x="188" y="226" font-size="23" font-weight="500" fill="#405e60" text-anchor="middle">虚拟 IP 所在节点</text>
+<path d="M188 238v26" fill="none" stroke="#48686a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="37" y="271" width="302" height="73" rx="10" fill="#d7eee7" stroke="none" stroke-width="2"/>
+<text x="188" y="300" font-size="24" font-weight="700" fill="#075f57" text-anchor="middle">节点 A</text>
+<text x="188" y="331" font-size="26" font-weight="700" fill="#075f57" text-anchor="middle" font-family="Consolas, Menlo, monospace">192.168.50.133</text>
+<text x="188" y="384" font-size="23" font-weight="500" fill="#405e60" text-anchor="middle">Nginx  +  Keepalived</text>
+<rect x="368" y="78" width="328" height="332" rx="15" fill="white" stroke="#d9e5e1" stroke-width="2"/>
+<text x="532" y="117" font-size="27" font-weight="700" fill="#173c3a" text-anchor="middle">备机接管后</text>
+<rect x="381" y="137" width="302" height="56" rx="9" fill="#fae6ca" stroke="none" stroke-width="2"/>
+<text x="532" y="173" font-size="29" font-weight="700" fill="#95451e" text-anchor="middle" font-family="Consolas, Menlo, monospace">192.168.50.130</text>
+<text x="532" y="226" font-size="23" font-weight="500" fill="#405e60" text-anchor="middle">虚拟 IP 所在节点</text>
+<path d="M532 238v26" fill="none" stroke="#48686a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="381" y="271" width="302" height="73" rx="10" fill="#deebfb" stroke="none" stroke-width="2"/>
+<text x="532" y="300" font-size="24" font-weight="700" fill="#1d5183" text-anchor="middle">节点 B</text>
+<text x="532" y="331" font-size="26" font-weight="700" fill="#1d5183" text-anchor="middle" font-family="Consolas, Menlo, monospace">192.168.50.134</text>
+<text x="532" y="384" font-size="23" font-weight="500" fill="#405e60" text-anchor="middle">Nginx  +  Keepalived</text>
+</g>
+</svg>
