@@ -63,7 +63,9 @@ test('Pages 正式构建沿用 hugo.yaml 的根地址，子路径仅用于试构
   assert.equal(workflow.concurrency['cancel-in-progress'], false);
   assert.match(workflow.jobs.deploy.if, /github\.ref == 'refs\/heads\/main'.*github\.event_name != 'pull_request'/);
   assert.match(build.steps.find(step => step.id === 'pages').if, /vars\.DEPLOY_PAGES == 'true'.*github\.event_name != 'pull_request'/);
-  assert.ok(build.steps.findIndex(step => step.run === 'npm test') < build.steps.indexOf(release));
+  const testIndex = build.steps.findIndex(step => step.run === 'npm test');
+  assert.ok(testIndex >= 0, '缺少 npm test 步骤');
+  assert.ok(testIndex < build.steps.indexOf(release), 'npm test 必须在正式构建之前运行');
   assert.ok(build.steps.every(step => !step['continue-on-error']));
 });
 
@@ -79,6 +81,10 @@ test('后台正文校验按 Markdown 语法识别 HTML，不改动正文或误�
     '<https://example.org/> 和 <author@example.org>',
     '[链接](https://example.org/ "<title>")\n![图片](example.png "<title>")',
     '<!--more-->\n\n<!-- 注释 <div> -->',
+    '<!--more-->正文', '<!--more-->`<br>` 和 <https://example.org/>',
+    '<!-- 注释 -->普通文字', '紧凑{{<br>}}换行',
+    '~~~text\n{{</* br */>}}\n{{</* br "extra" */>}}\n<br>\n~~~',
+    '行内 `{{</* br */>}}` 和 `<br>`',
     '| 标题 |\n| --- |\n| 第一行{{< br >}}第二行 |',
   ];
   for (const body of valid) {
@@ -90,13 +96,36 @@ test('后台正文校验按 Markdown 语法识别 HTML，不改动正文或误�
   for (const body of ['正文 <br> 换行', '<div>段落</div>', '<img src="example.png">',
     '| 表格 |\n| --- |\n| <em>内容</em> |', '<!-- 注释 --><img src=x><!-- 结尾 -->',
     '| 表格 |\n| --- |\n| `未闭合 <br> |\n| 另一个 ` |',
-    '{{< br extra >}}', '{{% br %}}']) {
+    '<!--more--><br>', '<!--more-->正文 <br>', '{{< br extra >}}', '{{% br %}}']) {
     assert.ok(markdownIssues(body).length, body);
     const data = { body };
     assert.ok(validatePost({ data }).body.length);
     assert.equal(data.body, body);
   }
   assert.equal(markdownIssues('第一行\n\n正文 <br> 换行')[0].line, 3);
+});
+
+test('换行短代码按原始位置检查参数和代码示例，行号与正文一致', () => {
+  for (const [body, line] of [
+    ['开头\n\n~~~text\n{{< br "extra" >}}\n~~~', 4],
+    ['```text\r\n第一行\r\n{{< br >}}\r\n```', 3],
+    ['行内 `{{< br >}}`', 1],
+    ['示例\n\n    {{< br >}}', 3],
+    ['<!--more-->`{{< br >}}`', 1],
+    ['| 列 |\n| --- |\n| `{{< br >}}` |', 3],
+  ]) {
+    const errors = validatePost({ data: { body } }).body;
+    assert.equal(errors.length, 1);
+    assert.ok(errors[0].includes('正文第 ' + line + ' 行'));
+    assert.ok(errors[0].includes('{{</* br */>}}'));
+  }
+  const mixed = ['第一行', '第二行 {{< br "**extra**" >}}', '`{{</* br */>}}`',
+    '允许{{< br >}}换行，示例 `{{< br >}}`', '末行 <br>'].join('\n');
+  const issues = markdownIssues(mixed);
+  assert.deepEqual(issues.map(issue => issue.line), [2, 4, 5]);
+  assert.match(issues[0].reason, /参数/);
+  assert.ok(issues[1].reason.includes('{{</* br */>}}'));
+  assert.match(issues[2].reason, /HTML/);
 });
 
 test('文章预览读取当前未保存字段，正文和资源交给 CMS widget，换行不接收 HTML', () => {
@@ -135,6 +164,13 @@ test('文章预览读取当前未保存字段，正文和资源交给 CMS widget
   assert.doesNotMatch(JSON.stringify(current), /dangerouslySetInnerHTML/);
   data = { ...data, body: '正文 <br> 未保存' };
   assert.equal(registrations.posts(props).children[4].props.role, 'alert');
+  data = { ...data, body: '~~~text\n{{< br "extra" >}}\n~~~' };
+  const warning = registrations.posts(props).children[4];
+  assert.equal(warning.props.role, 'alert');
+  assert.ok(warning.children[1].children[0].includes('正文第 2 行'));
+  assert.ok(warning.children[1].children[0].includes('{{</* br */>}}'));
+  data = { ...data, body: '~~~text\n{{</* br */>}}\n~~~' };
+  assert.equal(registrations.posts(props).children[4], null);
   const bodyField = parse(readFileSync('static/admin/config.yml', 'utf8')).collections[0].fields.find(field => field.name === 'body');
   assert.equal(bodyField.sanitize_preview, true);
   assert.ok(bodyField.editor_components.includes('line-break'));
@@ -147,7 +183,7 @@ test('Hugo 与后台的正文规则兼容，保留表格换行、对齐、图片
   const file = join(post, 'index.md');
   const prefix = '---\ntitle: 兼容检查\ndate: 2024-01-02T09:00:00+08:00\n---\n';
   const body = [
-    '<!--more-->', '<!-- 注释 <div> -->',
+    '<!--more-->摘要后的正文', '', '<!-- 注释 <div> -->',
     '| 指令 | 步骤 |', '| :---: | :---: |', '| `mov a,b` | 第一步{{< br >}}第二步 |', '',
     '![说明](https://example.org/image.png)', '',
     '- [外层](https://example.org/)', '', '  -', '    - [ ] 未选', '  -', '    - [x] 已选',
@@ -160,6 +196,7 @@ test('Hugo 与后台的正文规则兼容，保留表格换行、对齐、图片
   const build = () => hugo('--destination', dest, '--baseURL', 'http://localhost:1313/', '--printPathWarnings', '--panicOnWarning');
   build();
   const page = readFileSync(join(dest, 'posts/check/index.html'), 'utf8');
+  assert.match(page, /摘要后的正文/);
   assert.match(page, /text-align: center/);
   assert.match(page, /第一步<br>\s*第二步/);
   assert.match(page, /alt="说明"/);
@@ -168,10 +205,16 @@ test('Hugo 与后台的正文规则兼容，保留表格换行、对齐、图片
   assert.equal((page.match(/checked=""/g) ?? []).length, 1);
   assert.match(page, /<strong>强调<\/strong>/);
   assert.ok(page.replace(/<[^>]*>/g, '').includes('&lt;div&gt;代码示例&lt;/div&gt;'));
-  for (const invalid of ['<div>原始 HTML</div>', '{{< br "extra" >}}', '{{% br %}}']) {
+  for (const invalid of ['<div>原始 HTML</div>', '<!--more--><br>', '{{< br "extra" >}}', '{{% br %}}',
+    '~~~text\n{{< br "extra" >}}\n~~~', '{{< br "**extra**" >}}', '行内 `{{< br "extra" >}}`']) {
     writeFileSync(file, prefix + invalid);
     assert.ok(markdownIssues(invalid).length);
-    assert.throws(build);
+    assert.throws(build, error => {
+      assert.equal(error.status, 1);
+      const output = String(error.stdout) + String(error.stderr);
+      assert.match(output, invalid.includes('extra') ? /br 换行短代码不接受参数/ : /Raw HTML omitted/i);
+      return true;
+    });
   }
   assert.equal(parse(readFileSync('hugo.yaml', 'utf8')).markup.goldmark.renderer.unsafe, false);
 });

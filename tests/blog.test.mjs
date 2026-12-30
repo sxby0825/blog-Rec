@@ -138,6 +138,49 @@ test('迁移核对区分已存在的目录、有效文章、节选和基线缺�
   assert.equal(readFileSync(join(root, '.tools/notes-baseline.json'), 'utf8'), baseline);
 });
 
+function checkCodeBlocks(body, article, source) {
+  const expected = [];
+  function collectCode(node) {
+    if (node.type === 'code') {
+      expected.push(node.value
+        .replace(/\{\{<\/\*(\s*br\b[^{}]*?)\*\/>\}\}/g, '{{<$1>}}')
+        .replace(/\{\{%\/\*(\s*br\b[^{}]*?)\*\/%\}\}/g, '{{%$1%}}'));
+    }
+    node.children?.forEach(collectCode);
+  }
+  collectCode(parseMarkdown(body));
+  const entities = { lt: '<', gt: '>', amp: '&', quot: '"', '#39': "'", '#34': '"' };
+  const actual = [...article.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/g)].map(match => match[1]
+    .replace(/<[^>]*>/g, '').replace(/&(lt|gt|amp|quot|#39|#34);/g, (_, key) => entities[key]));
+  assert.equal(actual.length, expected.length, source + ' 代码块数量不符');
+  expected.forEach((value, index) => assert.ok(actual[index] === value.replace(/\n*$/, '\n'),
+    source + ' 第 ' + (index + 1) + ' 个代码块渲染后有差异'));
+  return actual.length;
+}
+
+test('实际代码块比对只还原 Hugo 转义的换行短代码，保留 HTML 和其余字符', context => {
+  const root = sandbox(context);
+  const content = join(root, 'content');
+  const post = join(content, 'posts/shortcode-example');
+  const dest = join(root, 'preview');
+  mkdirSync(post, { recursive: true });
+  const source = join(post, 'index.md');
+  const body = [
+    '~~~text', '前文  {{</* br */>}}  后文', '{{</* br "extra" */>}}', '{{%/* br */%}}',
+    '<br>', '~~~', '', '```html', '<div>普通 HTML 示例</div>', '```', '',
+    '行内 `{{</* br */>}}` 和 `<br>`',
+  ].join('\n');
+  assert.deepEqual(markdownIssues(body), []);
+  writeFileSync(source, '---\ntitle: 短代码示例\ndate: 2024-01-02\n---\n' + body);
+  build(content, dest, '--printPathWarnings', '--panicOnWarning');
+  const page = readFileSync(join(dest, 'posts/shortcode-example/index.html'), 'utf8');
+  assert.equal(checkCodeBlocks(body, page, source), 2);
+  assert.match(page, /<code>\{\{&lt; br (?:&gt;|>)\}\}<\/code>/);
+  assert.throws(() => checkCodeBlocks(body, page.replaceAll('前文', '改动'), source), /第 1 个代码块渲染后有差异/);
+  assert.throws(() => checkCodeBlocks(body.replace('  后文', ' 后文'), page, source), /第 1 个代码块渲染后有差异/);
+  assert.throws(() => checkCodeBlocks(body.replace('普通 HTML', '改动 HTML'), page, source), /第 2 个代码块渲染后有差异/);
+});
+
 test('核验实际文章的搜索索引、目录锚点、图片和代码块', t => {
   const preview = join(sandbox(t), 'preview');
   execFileSync(process.execPath, ['scripts/hugo.mjs', '--destination', preview,
@@ -178,21 +221,8 @@ test('核验实际文章的搜索索引、目录锚点、图片和代码块', t 
       if (/^(?:[a-z]+:|\/\/)/i.test(relative)) continue;
       assert.ok(relative && existsSync(join(relative.startsWith('/') ? preview : dirname(file), relative)), file + ' 缺少本地图片');
     }
-    // Chroma collapses extra final newlines. Keep all other whitespace and never log command contents.
-    const entities = { lt: '<', gt: '>', amp: '&', quot: '"', '#39': "'", '#34': '"' };
     assert.deepEqual(markdownIssues(body), [], source + ' 与后台正文兼容校验不一致');
-    const expected = [];
-    function collectCode(node) {
-      if (node.type === 'code') expected.push(node.value);
-      node.children?.forEach(collectCode);
-    }
-    collectCode(parseMarkdown(body));
-    const actual = [...article.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/g)].map(m => m[1]
-      .replace(/<[^>]*>/g, '').replace(/&(lt|gt|amp|quot|#39|#34);/g, (_, key) => entities[key]));
-    assert.equal(actual.length, expected.length, source + ' 代码块数量不符');
-    expected.forEach((value, index) => assert.ok(actual[index] === value.replace(/\n*$/, '\n'),
-      source + ' 第 ' + (index + 1) + ' 个代码块渲染后有差异'));
-    blocks += actual.length;
+    blocks += checkCodeBlocks(body, article, source);
   }
   t.diagnostic('已验证 ' + posts.length + ' 篇文章和 ' + blocks + ' 个代码块');
 });

@@ -8,20 +8,37 @@ export function parseMarkdown(markdown = '') {
 
 export function markdownIssues(markdown = '') {
   const issues = [];
-  function visit(node) {
-    if (node.type === 'html' && node.value.replace(/<!--[\s\S]*?-->/g, '').trim()) {
-      issues.push({ line: node.position.start.line, reason: '原始 HTML 不会在 Hugo 正文中显示，请改用 Markdown；表格内换行用 {{< br >}}。' });
+  const codeRanges = [];
+  function report(offset, reason) {
+    const line = markdown.slice(0, offset).split(/\r\n?|\n/).length;
+    issues.push({ line, reason });
+  }
+  function visit(node, base = 0) {
+    const start = base + node.position.start.offset;
+    const end = base + node.position.end.offset;
+    if (node.type === 'code' || node.type === 'inlineCode') {
+      codeRanges.push({ start, end });
     }
-    if (node.type === 'text') {
-      for (const match of node.value.matchAll(/\{\{[<%]\s*br\b[\s\S]*?[>%]\}\}/g)) {
-        if (!/^\{\{<\s*br\s*>\}\}$/.test(match[0])) {
-          issues.push({ line: node.position.start.line, reason: '换行短代码只能写成 {{< br >}}，不能带参数或使用百分号形式。' });
-        }
+    if (node.type === 'html') {
+      const comment = /^<!--[\s\S]*?-->/.exec(node.value);
+      if (comment) {
+        const tail = node.value.slice(comment[0].length);
+        if (tail.trim()) visit(parseMarkdown(tail), start + comment[0].length);
+        return;
       }
+      if (start >= 2 && /^\{\{<br\s*>\}\}$/.test(markdown.slice(start - 2, end + 2))) return;
+      report(start, '原始 HTML 不会在 Hugo 正文中显示，请改用 Markdown。表格内换行用 {{< br >}}。');
     }
-    node.children?.forEach(visit);
+    node.children?.forEach(child => visit(child, base));
   }
   visit(parseMarkdown(markdown));
+  for (const match of markdown.matchAll(/\{\{[<%]\s*\/?br\b(?:\s*[>%]\}\})?/g)) {
+    if (codeRanges.some(range => range.start <= match.index && match.index < range.end)) {
+      report(match.index, 'Hugo 也会执行代码示例中的换行短代码。要展示 {{< br >}}，请写成 {{</* br */>}}。');
+    } else if (!/^\{\{<\s*br\s*>\}\}$/.test(match[0])) {
+      report(match.index, '换行短代码只能写成 {{< br >}}，不能带参数或使用百分号形式。');
+    }
+  }
   return issues.sort((first, second) => first.line - second.line);
 }
 
