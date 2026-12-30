@@ -1,129 +1,123 @@
 ---
-title: "汇编与 OD 入门笔记：认窗口、查指令和看调用堆栈"
+title: 汇编与 OD 入门笔记：认窗口、查指令和看调用堆栈
 date: 2018-12-02T17:16:00+08:00
 draft: false
-description: "保留 OD 的窗口分区、寄存器标注、指令对照和编号工具栏，补上分析记录与 Python 练习。"
 author: Believe firmly
+description: 保留 OD 的窗口分区、寄存器标注、指令对照和编号工具栏，补上分析记录与 Python 练习。
 tags:
   - 笔记
 categories: []
 ---
 
-刚学汇编时，我总把几组名字相近的指令记混。后来我把指令按用途排在一起，再对着 OD 窗口找相应的数值。想查一条跳转为什么发生，可以把[跳转和标志位](#跳转和标志位)两张表对着读。记不清按钮在哪儿，就看后面的 [OD 工具栏和快捷键](#od-常用快捷键)。
+title: 汇编与od入门教程
+author: Believe firmly
+tags:
 
+  - 笔记
+    categories: []
+    date: 2018-12-02 17:16:00
+
+---
+
+> > zd整理的基础汇编教程（强推！）
+>
+> [原创]x64dbg使用详解-软件逆向-看雪论坛
+> https://bbs.pediy.com/thread-272515.htm
+>
+> [原创]x64dbg反汇编技术 - 小白入门详解视频
+> https://www.bilibili.com/video/BV1uU4y1f7HK
+>
+> [原创]在x64dbg中设置条件断点-软件逆向-看雪论坛
+> https://bbs.pediy.com/thread-251385.htm
+>
+> [教程]x64dbg基本使用方法语音介绍及解锁某软件实战视频
+>
+> https://cloud.189.cn/web/share?code=YJbA32MNF3Uj
+>
+> https://pan.baidu.com/s/10dHejxa3Bfd9b_Q0W8qNOA
+
+### 其他平台教程推荐
+
+1：软件逆向教程--https://www.cnblogs.com/LyShark/ 
+
+2：52系类教程--https://www.52pojie.cn/home.php?mod=space&uid=396495&do=thread&type=thread&view=me&from=space
+
+3：视频教程--http://www.yxfzedu.com/course/0/0/1
+
+4：溢出分析--https://www.freebuf.com/articles/system/195614.html，https://www.freebuf.com/articles/system/166500.html
+
+5: x64dbg文本教程--https://morosedog.gitlab.io/categories/x64dbg/
+
+6：x64dbg视频--https://www.52pojie.cn/thread-1337628-1-1.html
+
+7: 大白补丁--https://www.52pojie.cn/thread-1337619-1-1.html
+
+8：汇编基础入门--https://dyf.netlify.app/2019/12/08/assembly/
+
+9： 52呱呱生汉化教程：https://www.52pojie.cn/thread-613071-1-1.html
+
+### 0*01汇编指令
+
+<img src="https://i.loli.net/2018/11/30/5c0094fd212fd.png"></img>
 <!--more-->
+1.数据传送指令
 
-## 当时收藏的入门资料
+<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">功能</th><th style="text-align: center;">备注</th></tr></thead><tbody><tr><td style="text-align: center;">mov(MOV)</td><td style="text-align: center;">传送赋值</td><td style="text-align: center;">英文(move)&nbsp; &nbsp;&nbsp; &nbsp;例子:mov a,b 把b的值传给a(异或xor类似mov)</td></tr><tr><td style="text-align: center;">push(PUSH)</td>
+<td style="text-align: center;">压栈</td><td style="text-align: center;">英文(Push noto the stack)</td></tr><tr><td style="text-align: center;">pop(POP)</td><td style="text-align: center;">出栈</td><td style="text-align: center;">英文(pop from the stack)&nbsp; &nbsp; 例子: 由于堆栈平衡原理,所以有push就有pop</td></tr><tr><td style="text-align: center;">xchg(XCHG)</td><td style="text-align: center;">交换</td><td style="text-align: center;">英文(Exchange)</td></tr></tbody></table>
 
-我把 zd 整理的汇编教程、看雪论坛的 x64dbg 使用详解和一些中文视频放在了一组。文字资料方便按指令名查，视频适合第一次认窗口。原来的书签里还留着一篇[汇编基础入门](https://dyf.netlify.app/2019/12/08/assembly/)。OD 和 x64dbg 的窗口布局有相似之处，键位我还是分开记，免得换了软件就按错。
 
-## 先认 OD 的几个窗口
+2.寄存器传送指令
 
-[![旧 OD 的窗口总览，左边从上到下是反汇编、信息和数据，右边分为寄存器与堆栈，底边是命令行](od-windows.png)](od-windows.png)
+<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">功能</th><th style="text-align: center;">备注</th></tr></thead><tbody><tr><td style="text-align: center;">pushf(PUSHF)</td><td style="text-align: center;">标志进栈</td><td style="text-align: center;">英文(push the flag)</td></tr><tr><td style="text-align: center;">popf(POPF)</td><td style="text-align: center;">标志出栈</td><td style="text-align: center;">英文(pop the flag)</td></tr></tbody></table>
 
-*原图中间用红字标了各区名称。 [旧稿原图](https://i.loli.net/2018/11/30/5c0094fd212fd.png)*
+3.条件判断与空指令
 
-我先把这个窗口分成左右两边认。
+<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">指令英文全拼</th><th style="text-align: center;">功能</th><th style="text-align: center;">备注</th></tr></thead><tbody><tr><td style="text-align: center;">jmp(JMP)</td><td style="text-align: center;">jump</td><td style="text-align: center;">无条件跳转</td><td style="text-align: center;">强制跳转</td></tr><tr><td style="text-align: center;">nop</td><td style="text-align: center;">NOP</td><td style="text-align: center;">空指令</td><td style="text-align: center;">通常用来覆盖跳转从而执行后面的程序</td></tr><tr><td style="text-align: center;">jz(JZ)/je(JE)</td><td style="text-align: center;">jump if zero,or equal</td><td style="text-align: center;">结果为0(相等)跳转</td><td style="text-align: center;">检测Z位</td></tr><tr><td style="text-align: center;">jnz(JNZ)/jne(JNE)</td><td style="text-align: center;">jump if not zero,or not equal</td><td style="text-align: center;">结果不为0(不相等)跳转</td><td style="text-align: center;">检测Z位</td></tr><tr><td style="text-align: center;">js(JS)</td><td style="text-align: center;">jump if sign</td><td style="text-align: center;">结果为负跳转</td><td style="text-align: center;">检测S位</td></tr><tr><td style="text-align: center;">jns(JNS)</td><td style="text-align: center;">jump if not sign</td><td style="text-align: center;">结果为正跳转</td><td style="text-align: center;">检测S位</td></tr><tr><td style="text-align: center;">jb(JB)</td><td style="text-align: center;">jump below</td><td style="text-align: center;">比较小于跳转</td><td style="text-align: center;">检测C位</td></tr><tr><td style="text-align: center;">jnb(JNB)</td><td style="text-align: center;">jump not below</td><td style="text-align: center;">比较大于或者等于跳转</td><td style="text-align: center;">检测C位</td></tr></tbody></table>
 
-- **左边**从上到下是反汇编、信息和数据。先看选中了哪条指令，再看中间那条窄窄的信息栏。
-- **右边**上面是寄存器，下面是堆栈。两处的值要看同一时刻。
-- **上下两端**分别是调试按钮和命令行。
+4.标志寄存器Z,S,C，O位解释
 
-比如看下面的 `push` 和 `pop`，我会对照左上角的指令、右上角的栈顶指针和右下角的堆栈。三处同时看，比单背一个英文释义更容易记住。
+```bash
+Z 零标志 -- 当结果为负时,SF=1,否则,SF=0.
+S 符号标志----当结果为负时,SF=1;否则,SF=0.溢出时情形例外
+C 进位标志----- 最高有效位产生进位值,例如,执行加法指令时,MSB有进位,置CF=1;否则,CF=0.
+OF 溢出标志-----若操作数结果超出了机器能表示的范围,则产生溢出,置OF=1,否则,OF=0
+```
 
-## 数据传送
+<img src="https://i.loli.net/2018/12/04/5c05f60e0c817.png" alt="标志寄存器" data-bd-imgshare-binded="1">
+用jnz去举例,jnz的判断检查Z位，当Z位是0的时候就跳转，在Z位是1的时候就不跳转
 
-### 数据和栈
+5.程序函数指令
 
-| 指令 | 功能 | 英文含义或例子 |
-| --- | --- | --- |
-| mov(MOV) | 传送数据 | move。以 `mov a,b` 为例，把 b 的值传给 a |
-| push(PUSH) | 压栈 | push onto the stack |
-| pop(POP) | 出栈 | pop from the stack。和压栈一起看，留意栈是否平衡 |
-| xchg(XCHG) | 交换 | exchange |
+<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">指令英文全拼</th><th style="text-align: center;">功能</th></tr></thead><tbody><tr><td style="text-align: center;">call(CALL)</td><td style="text-align: center;">CALL</td><td style="text-align: center;">调用子程序或者函数</td></tr><tr><td style="text-align: center;">ret(RET)</td><td style="text-align: center;">return</td><td style="text-align: center;">返回到</td></tr><tr><td style="text-align: center;">LOOP</td><td style="text-align: center;">LOPP</td><td style="text-align: center;">循环</td></tr></tbody></table>
 
-### 标志寄存器
+6.算术指令
 
-| 指令 | 功能 | 英文含义 |
-| --- | --- | --- |
-| pushf(PUSHF) | 标志寄存器的值入栈 | push flags |
-| popf(POPF) | 从栈中恢复标志寄存器的值 | pop flags |
+<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">功能</th></tr></thead><tbody><tr><td style="text-align: center;">add(ADD)</td><td style="text-align: center;">加法</td></tr><tr><td style="text-align: center;">sub(SUB) subr(SUBR)</td><td style="text-align: center;">减法</td></tr><tr><td style="text-align: center;">mul(MUL),imul</td><td style="text-align: center;">乘法</td></tr><tr><td style="text-align: center;">div(DIV) divr(DIVR) idiv</td><td style="text-align: center;">除法</td></tr><tr><td style="text-align: center;">inc dec</td><td style="text-align: center;">目标数+1，-1</td></tr><tr><td style="text-align: center;">and，or，xor</td><td style="text-align: center;">对两个操作数进行逻辑，异或操作</td></tr></tbody></table>
 
-## 跳转和标志位
+7.其他指令
 
-先看第三列，这是跳转要满足的条件。再看最后一列，回到下面的标志表查这个字母的含义。表里的短横线表示这一项不需要检查标志位。
+<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">功能</th></tr></thead><tbody><tr><td style="text-align: center;">lea(加载有效地址)</td><td style="text-align: center;">取值（也可做运算）</td></tr><td style="text-align: center;">PROC，ENDP（伪指令）</td><td style="text-align: center;">子程序入口，出口</td></tr></tbody></table>
 
-| 指令 | 英文含义 | 作用 | 检查的标志 |
-| --- | --- | --- | --- |
-| jmp(JMP) | jump | 无条件跳转 | — |
-| nop | no operation | 空操作 | — |
-| jz(JZ)/je(JE) | jump if zero or equal | 结果为零或比较结果相等时跳转 | Z |
-| jnz(JNZ)/jne(JNE) | jump if not zero or not equal | 结果非零或比较结果不相等时跳转 | Z |
-| js(JS) | jump if sign | 符号位置位时跳转 | S |
-| jns(JNS) | jump if not sign | 符号位未置位时跳转 | S |
-| jb(JB) | jump below | 无符号比较中，小于时跳转 | C |
-| jnb(JNB) | jump not below | 无符号比较中，大于或等于时跳转 | C |
+8.字符串和数组
 
-零标志看运算结果是不是零，符号标志看结果的符号位。两项名称挨得近，按它们各自回答的问题来记，就容易分开了。
+| 指令                | 说明                                                         |
+| ------------------- | ------------------------------------------------------------ |
+| MOVSB、MOVSW、MOVSD | 传送字符串数据：将 ESI 寻址的内存数据复制到 EDI 寻址的内存位置 |
+| CMPSB、CMPSW、CMPSD | 比较字符串：比较分别由 ESI 和 EDI 寻址的内存数据             |
+| SCASB、SCASW、SCASD | 扫描字符串：比较累加器 (AL、AX 或 EAX) 与 EDI 寻址的内存数据 |
+| STOSB、STOSW、STOSD | 保存字符串数据：将累加器内容保存到 EDI 寻址的内存位置        |
+| LODSB、LODSW、LODSD | 从字符串加载到累加器：将 ESI 寻址的内存数据加载到累加器      |
 
-| 标志 | 名称 | 我会看什么 |
-| --- | --- | --- |
-| Z（ZF） | 零标志 | 结果是否为零 |
-| S（SF） | 符号标志 | 结果的符号位是否为 1 |
-| C（CF） | 进位标志 | 以加法为例，看最高有效位是否产生进位 |
-| OF | 溢出标志 | 有符号运算的结果是否超出可表示的范围 |
+9.位移运算和循环
 
-[![OD 寄存器窗口，左侧竖排标志中 Z 的值为 1，黄色框是 EIP，下面还有段寄存器和浮点寄存器](register-pane.png)](register-pane.png)
-
-对着[这张寄存器窗口的标注图](https://i.loli.net/2018/12/04/5c05f60e0c817.png)试读一次。先找到黄色的 `EIP`，视线往左下方挪一点，最左边那一竖列有个 `Z 1`。拿 `jnz` 来说，它检查的就是这个 Z 标志。Z 为 0 时跳转，为 1 时不跳转。假设下一条是 `jnz`，按图里的值就不会跳。
-
-## 函数和循环
-
-| 指令 | 英文含义 | 功能 |
-| --- | --- | --- |
-| call(CALL) | call | 调用子程序或函数 |
-| ret(RET) | return | 从子程序或函数返回 |
-| LOOP | loop | 循环 |
-
-## 算术和地址指令
-
-| 指令 | 功能 |
-| --- | --- |
-| add(ADD) | 加法 |
-| sub(SUB)、subr(SUBR) | 减法 |
-| mul(MUL)、imul | 乘法 |
-| div(DIV)、divr(DIVR)、idiv | 除法 |
-| inc、dec | 分别将操作数加 1、减 1 |
-| and、or、xor | 分别执行逻辑与、逻辑或和逻辑异或 |
-| lea | 加载有效地址，也可用于地址运算 |
-
-> 在前面的 32 位 x86 语境里，整数减法看 SUB，整数除法看 DIV 和 IDIV。表中另记的 subr 和 divr 缺少对应的指令集说明，单凭这两个缩写无法确定原来指哪一种运算。
-
-## 字符串和数组
-
-这一组先看动作，再看最后一个字母。这里的 B、W、D 分别表示一次处理字节、字和双字。复制、比较、写入和读入时，还要分清数据从哪里来、往哪里去。
-
-| 指令 | 说明 |
-| --- | --- |
-| MOVSB、MOVSW、MOVSD | 将 ESI 指向的数据复制到 EDI 指向的位置 |
-| CMPSB、CMPSW、CMPSD | 比较 ESI 和 EDI 分别指向的数据 |
-| SCASB、SCASW、SCASD | 比较累加器（AL、AX 或 EAX）与 EDI 指向的数据 |
-| STOSB、STOSW、STOSD | 将累加器的内容写入 EDI 指向的位置 |
-| LODSB、LODSW、LODSD | 将 ESI 指向的数据读入累加器 |
-
-## 移位和循环移位
-
-| 指令 | 作用 | 指令 | 作用 |
-| ---- | -------- | ---- | ---------------- |
 | SHL  | 左移     | ROR  | 循环右移         |
+| ---- | -------- | ---- | ---------------- |
 | SHR  | 右移     | RCL  | 带进位的循环左移 |
 | SAL  | 算术左移 | RCR  | 带进位的循环右移 |
 | SAR  | 算术右移 | SHLD | 双精度左移       |
 | ROL  | 循环左移 | SHRD | 双精度右移       |
 
-## 布尔和比较指令
-
-前几项会把按位运算的结果写回目标。最后一项 TEST 也做按位与，但只用结果更新标志，两个操作数的值保持不变。
+10.布尔和比较指令
 
 | 操作 | 说明                                                        |
 | ---- | ----------------------------------------------------------- |
@@ -133,64 +127,42 @@ categories: []
 | NOT  | 对目标操作数进行逻辑非操作                                  |
 | TEST | 源操作数和目的操作数进行逻辑与操作，并适当地设置 CPU 标志位 |
 
-## OD 常用快捷键
+### 0*02快捷指令与功能图
 
-[![OD 工具栏分两行展示，上排编号 1 到 14，下排 15 到 27，其中 6 和 7 是相邻的两个单步按钮](od-toolbar.png)](od-toolbar.png)
+功能栏
+<img src="https://i.loli.net/2018/11/30/5c0095e679d85.png" alt="菜单窗口" data-bd-imgshare-binded="1"> 
 
-为了看清小图标，我把长工具栏分成了两行。上排从 1 到 14，下排从 15 到 27。[旧工具栏](https://i.loli.net/2018/11/30/5c0095e679d85.png)上的红色编号对应表格第一列，末尾标“补充”的几行另列。
+<table><thead><tr><th style="text-align: center;">序号(编号)</th><th style="text-align: center;">功能</th><th style="text-align: center;">快捷键</th></tr></thead><tbody><tr><td style="text-align: center;">1</td><td style="text-align: center;">打开新的可执行文件</td><td style="text-align: center;">F3</td></tr><tr><td style="text-align: center;">2</td><td style="text-align: center;">重新载入程序</td><td style="text-align: center;">Ctrl+F2</td></tr><tr><td style="text-align: center;">3</td><td style="text-align: center;">关闭程序</td><td style="text-align: center;">Alt+F2</td></tr><tr><td style="text-align: center;">4</td><td style="text-align: center;">运行程序</td><td style="text-align: center;">F9</td></tr><tr><td style="text-align: center;">5</td><td style="text-align: center;">暂停正在运行的程序</td><td style="text-align: center;">F12</td></tr><tr><td style="text-align: center;">6</td><td style="text-align: center;">单步步入</td><td style="text-align: center;">F7</td></tr><tr><td style="text-align: center;">7</td><td style="text-align: center;">单步步过</td><td style="text-align: center;">F8</td></tr><tr><td style="text-align: center;">8</td><td style="text-align: center;">跟踪步入</td><td style="text-align: center;">Ctrl+F11</td></tr><tr><td style="text-align: center;">9</td><td style="text-align: center;">跟踪步过</td><td style="text-align: center;">Ctrl+F12</td></tr><tr><td style="text-align: center;">10</td><td style="text-align: center;">执行到返回</td><td style="text-align: center;">Ctrl+F9</td></tr><tr><td style="text-align: center;">11</td><td style="text-align: center;">转到反汇编窗口中的地址(转到表达式)</td><td style="text-align: center;">Ctrl+G</td></tr><tr><td style="text-align: center;">12</td><td style="text-align: center;">显示记录窗口</td><td style="text-align: center;">Alt+L</td></tr><tr><td style="text-align: center;">13</td><td style="text-align: center;">显示模块窗口</td><td style="text-align: center;">Alt+E</td></tr><tr><td style="text-align: center;">14</td><td style="text-align: center;">显示内存窗口</td><td style="text-align: center;">Alt+M</td></tr><tr><td style="text-align: center;">15</td><td style="text-align: center;">显示线程窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">16</td><td style="text-align: center;">显示窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">17</td><td style="text-align: center;">显示句柄窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">18</td><td style="text-align: center;">显示CPU窗口</td><td style="text-align: center;">Alt+C</td></tr><tr><td style="text-align: center;">19</td><td style="text-align: center;">显示补丁窗口</td><td style="text-align: center;">Alt+P</td></tr><tr><td style="text-align: center;">20</td><td style="text-align: center;">显示调用堆栈窗口</td><td style="text-align: center;">Alt+K</td></tr><tr><td style="text-align: center;">21</td><td style="text-align: center;">显示断点窗口</td><td style="text-align: center;">Alt+B</td></tr><tr><td style="text-align: center;">22</td><td style="text-align: center;">显示参考窗口</td><td style="text-align: center;">Alt+R</td></tr><tr><td style="text-align: center;">23</td><td style="text-align: center;">显示Run跟踪窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">24</td><td style="text-align: center;">显示源码窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">25</td><td style="text-align: center;">调试选项</td><td style="text-align: center;">Alt+O</td></tr><tr><td style="text-align: center;">26</td><td style="text-align: center;">界面选项</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">27</td><td style="text-align: center;">帮助</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">补充</td><td style="text-align: center;">返回上一步</td><td style="text-align: center;">ESC</td></tr><tr><td style="text-align: center;">补充</td><td style="text-align: center;">书签</td><td style="text-align: center;">：</td></tr><tr><td style="text-align: center;">补充</td><td style="text-align: center;">回到入口地址</td><td style="text-align: center;">*</td><tr><td style="text-align: center;">补充</td><td style="text-align: center;">跳过</td><td style="text-align: center;">F4</td>
+<tr><td style="text-align: center;">补充</td><td style="text-align: center;">断点</td><td style="text-align: center;">F2</td>
 
-记混 `F7` 和 `F8` 时，就看暂停键右边挨着的两个按钮。6 是步入，7 是步过。
 
-| 编号 | 操作 | 快捷键 |
-| --- | --- | --- |
-| 1 | 打开新的可执行文件 | `F3` |
-| 2 | 重新载入程序 | `Ctrl+F2` |
-| 3 | 关闭程序 | `Alt+F2` |
-| 4 | 运行程序 | `F9` |
-| 5 | 暂停正在运行的程序 | `F12` |
-| 6 | 单步步入 | `F7` |
-| 7 | 单步步过 | `F8` |
-| 8 | 跟踪步入 | `Ctrl+F11` |
-| 9 | 跟踪步过 | `Ctrl+F12` |
-| 10 | 执行到返回 | `Ctrl+F9` |
-| 11 | 转到反汇编窗口中的地址（转到表达式） | `Ctrl+G` |
-| 12 | 显示记录窗口 | `Alt+L` |
-| 13 | 显示模块窗口 | `Alt+E` |
-| 14 | 显示内存窗口 | `Alt+M` |
-| 15 | 显示线程窗口 | 无 |
-| 16 | 显示窗口 | 无 |
-| 17 | 显示句柄窗口 | 无 |
-| 18 | 显示 CPU 窗口 | `Alt+C` |
-| 19 | 显示补丁窗口 | `Alt+P` |
-| 20 | 显示调用堆栈窗口 | `Alt+K` |
-| 21 | 显示断点窗口 | `Alt+B` |
-| 22 | 显示参考窗口 | `Alt+R` |
-| 23 | 显示 Run 跟踪窗口 | 无 |
-| 24 | 显示源码窗口 | 无 |
-| 25 | 调试选项 | `Alt+O` |
-| 26 | 界面选项 | 无 |
-| 27 | 帮助 | 无 |
-| 补充 | 返回上一步 | `ESC` |
-| 补充 | 书签 | ： |
-| 补充 | 回到入口地址 | `*` |
-| 补充 | 跳过 | `F4` |
-| 补充 | 断点 | `F2` |
 
-## 从一处异常往回看
+  
 
-拿我自己写的 Windows 小程序举例。假如读取文件失败，我先记下程序版本、输入文件和窗口显示的错误，再看程序停在什么位置。每次换一个文件，哪怕截图留得再全，前后的结果也不好比较。
 
-### 二进制和源码各能告诉我什么
+### 0*03常用逆向与win漏洞分析思路
 
-| 眼前的材料 | 我会在旁边记什么 |
-| --- | --- |
-| 调用堆栈 | 这层函数由谁调用，上一个还能认出的业务函数是什么 |
-| 寄存器与标志位 | 当前指令执行前后哪些值变了，参与比较的是哪两个值 |
-| 数据窗口 | 自己的示例数据以字节、整数和字符串显示时分别是什么样 |
-| 源码和编译记录 | 用的是哪个版本，是否带调试符号，编译选项有没有变化 |
+整体破解思路：
+找软件限制点->查壳脱壳->调试（入口调试、puls窗口、nop填充、二进制跳转、F4跳过当前F7跟进F8步过、善用插件）->过限制->打包
 
-我以前还记过二进制分析工具 BinAbsInspector。读自动生成的报告，我会把工具推测的内容和自己在调试器里观察到的内容分开。程序出错的位置，离最早写错数据的位置有时还隔着好几个函数。
+程序入口调试：附加进程->F8单步过找到软件启动项F7跟进调试（出现大变动右键脱壳调试）
 
-### Python 练习记什么
+F2断点调试：通过值位置设置断点过后F9运行，到断点处会卡住然后单步调，多注意查看寄存器窗口。
 
-手边有一份自己的练习程序时，可以让 Python 帮忙整理几组正常输入和预期输出。比如空文件、只有一行的文件、最后没有换行的文件。保留它们各自的名称、长度和运行结果。修完程序，把同一批文件再跑一次，才知道之前观察到的分支是否都照顾到了。
+win漏洞分析思路：对应测试异常功能点->ID软件启动分析->溢出覆盖EIP->找EIP的偏移地址与量（mona）->确定JMP ESP缓冲大小 -> 设置nop缓冲池（一般在20左右）
+![](https://image.3001.net/images/20180601/15278364441127.png!small)
+
+以下windwos漏洞利用教程挺详细的可以学习：
+
+     http://www.freebuf.com/articles/system/166500.html
+
+#### 二进制安全
+
+常见的二进制漏洞主要分为：栈溢出、堆溢出、整数溢出、格式化字符串、双重释放、释放重引用、数组访问越界、内核级、类型混淆、沙盒逃逸以及PRC等。详情访问[安全客](https://www.anquanke.com/post/id/168276)原文，二进制漏洞辅助工具[BinAbsInspector](https://github.com/KeenSecurityLab/BinAbsInspector)
+![](https://p5.ssl.qhimg.com/t01d51bd0b4917445b0.jpg)
+
+### python利用教程
+
+![](https://s2.ax1x.com/2019/01/29/kQp9pT.png)
+
+教程地址：  https://github.com/smartFlash/pySecurity
