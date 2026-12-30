@@ -58,21 +58,37 @@ tags:
 
 ### 0*01汇编指令
 
-<img src="https://i.loli.net/2018/11/30/5c0094fd212fd.png"></img>
+![](https://i.loli.net/2018/11/30/5c0094fd212fd.png)
 <!--more-->
 1.数据传送指令
 
-<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">功能</th><th style="text-align: center;">备注</th></tr></thead><tbody><tr><td style="text-align: center;">mov(MOV)</td><td style="text-align: center;">传送赋值</td><td style="text-align: center;">英文(move)&nbsp; &nbsp;&nbsp; &nbsp;例子:mov a,b 把b的值传给a(异或xor类似mov)</td></tr><tr><td style="text-align: center;">push(PUSH)</td>
-<td style="text-align: center;">压栈</td><td style="text-align: center;">英文(Push noto the stack)</td></tr><tr><td style="text-align: center;">pop(POP)</td><td style="text-align: center;">出栈</td><td style="text-align: center;">英文(pop from the stack)&nbsp; &nbsp; 例子: 由于堆栈平衡原理,所以有push就有pop</td></tr><tr><td style="text-align: center;">xchg(XCHG)</td><td style="text-align: center;">交换</td><td style="text-align: center;">英文(Exchange)</td></tr></tbody></table>
+| 指令名称 | 功能 | 备注 |
+| :---: | :---: | :---: |
+| mov(MOV) | 传送赋值 | 英文(move)&nbsp; &nbsp;&nbsp; &nbsp;例子:mov a,b 把b的值传给a(异或xor类似mov) |
+| push(PUSH) | 压栈 | 英文(Push noto the stack) |
+| pop(POP) | 出栈 | 英文(pop from the stack)&nbsp; &nbsp; 例子: 由于堆栈平衡原理,所以有push就有pop |
+| xchg(XCHG) | 交换 | 英文(Exchange) |
 
 
 2.寄存器传送指令
 
-<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">功能</th><th style="text-align: center;">备注</th></tr></thead><tbody><tr><td style="text-align: center;">pushf(PUSHF)</td><td style="text-align: center;">标志进栈</td><td style="text-align: center;">英文(push the flag)</td></tr><tr><td style="text-align: center;">popf(POPF)</td><td style="text-align: center;">标志出栈</td><td style="text-align: center;">英文(pop the flag)</td></tr></tbody></table>
+| 指令名称 | 功能 | 备注 |
+| :---: | :---: | :---: |
+| pushf(PUSHF) | 标志进栈 | 英文(push the flag) |
+| popf(POPF) | 标志出栈 | 英文(pop the flag) |
 
 3.条件判断与空指令
 
-<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">指令英文全拼</th><th style="text-align: center;">功能</th><th style="text-align: center;">备注</th></tr></thead><tbody><tr><td style="text-align: center;">jmp(JMP)</td><td style="text-align: center;">jump</td><td style="text-align: center;">无条件跳转</td><td style="text-align: center;">强制跳转</td></tr><tr><td style="text-align: center;">nop</td><td style="text-align: center;">NOP</td><td style="text-align: center;">空指令</td><td style="text-align: center;">通常用来覆盖跳转从而执行后面的程序</td></tr><tr><td style="text-align: center;">jz(JZ)/je(JE)</td><td style="text-align: center;">jump if zero,or equal</td><td style="text-align: center;">结果为0(相等)跳转</td><td style="text-align: center;">检测Z位</td></tr><tr><td style="text-align: center;">jnz(JNZ)/jne(JNE)</td><td style="text-align: center;">jump if not zero,or not equal</td><td style="text-align: center;">结果不为0(不相等)跳转</td><td style="text-align: center;">检测Z位</td></tr><tr><td style="text-align: center;">js(JS)</td><td style="text-align: center;">jump if sign</td><td style="text-align: center;">结果为负跳转</td><td style="text-align: center;">检测S位</td></tr><tr><td style="text-align: center;">jns(JNS)</td><td style="text-align: center;">jump if not sign</td><td style="text-align: center;">结果为正跳转</td><td style="text-align: center;">检测S位</td></tr><tr><td style="text-align: center;">jb(JB)</td><td style="text-align: center;">jump below</td><td style="text-align: center;">比较小于跳转</td><td style="text-align: center;">检测C位</td></tr><tr><td style="text-align: center;">jnb(JNB)</td><td style="text-align: center;">jump not below</td><td style="text-align: center;">比较大于或者等于跳转</td><td style="text-align: center;">检测C位</td></tr></tbody></table>
+| 指令名称 | 指令英文全拼 | 功能 | 备注 |
+| :---: | :---: | :---: | :---: |
+| jmp(JMP) | jump | 无条件跳转 | 强制跳转 |
+| nop | NOP | 空指令 | 通常用来覆盖跳转从而执行后面的程序 |
+| jz(JZ)/je(JE) | jump if zero,or equal | 结果为0(相等)跳转 | 检测Z位 |
+| jnz(JNZ)/jne(JNE) | jump if not zero,or not equal | 结果不为0(不相等)跳转 | 检测Z位 |
+| js(JS) | jump if sign | 结果为负跳转 | 检测S位 |
+| jns(JNS) | jump if not sign | 结果为正跳转 | 检测S位 |
+| jb(JB) | jump below | 比较小于跳转 | 检测C位 |
+| jnb(JNB) | jump not below | 比较大于或者等于跳转 | 检测C位 |
 
 4.标志寄存器Z,S,C，O位解释
 
@@ -83,20 +99,34 @@ C 进位标志----- 最高有效位产生进位值,例如,执行加法指令时,
 OF 溢出标志-----若操作数结果超出了机器能表示的范围,则产生溢出,置OF=1,否则,OF=0
 ```
 
-<img src="https://i.loli.net/2018/12/04/5c05f60e0c817.png" alt="标志寄存器" data-bd-imgshare-binded="1">
+![标志寄存器](https://i.loli.net/2018/12/04/5c05f60e0c817.png)
 用jnz去举例,jnz的判断检查Z位，当Z位是0的时候就跳转，在Z位是1的时候就不跳转
 
 5.程序函数指令
 
-<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">指令英文全拼</th><th style="text-align: center;">功能</th></tr></thead><tbody><tr><td style="text-align: center;">call(CALL)</td><td style="text-align: center;">CALL</td><td style="text-align: center;">调用子程序或者函数</td></tr><tr><td style="text-align: center;">ret(RET)</td><td style="text-align: center;">return</td><td style="text-align: center;">返回到</td></tr><tr><td style="text-align: center;">LOOP</td><td style="text-align: center;">LOPP</td><td style="text-align: center;">循环</td></tr></tbody></table>
+| 指令名称 | 指令英文全拼 | 功能 |
+| :---: | :---: | :---: |
+| call(CALL) | CALL | 调用子程序或者函数 |
+| ret(RET) | return | 返回到 |
+| LOOP | LOPP | 循环 |
 
 6.算术指令
 
-<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">功能</th></tr></thead><tbody><tr><td style="text-align: center;">add(ADD)</td><td style="text-align: center;">加法</td></tr><tr><td style="text-align: center;">sub(SUB) subr(SUBR)</td><td style="text-align: center;">减法</td></tr><tr><td style="text-align: center;">mul(MUL),imul</td><td style="text-align: center;">乘法</td></tr><tr><td style="text-align: center;">div(DIV) divr(DIVR) idiv</td><td style="text-align: center;">除法</td></tr><tr><td style="text-align: center;">inc dec</td><td style="text-align: center;">目标数+1，-1</td></tr><tr><td style="text-align: center;">and，or，xor</td><td style="text-align: center;">对两个操作数进行逻辑，异或操作</td></tr></tbody></table>
+| 指令名称 | 功能 |
+| :---: | :---: |
+| add(ADD) | 加法 |
+| sub(SUB) subr(SUBR) | 减法 |
+| mul(MUL),imul | 乘法 |
+| div(DIV) divr(DIVR) idiv | 除法 |
+| inc dec | 目标数+1，-1 |
+| and，or，xor | 对两个操作数进行逻辑，异或操作 |
 
 7.其他指令
 
-<table><thead><tr><th style="text-align: center;">指令名称</th><th style="text-align: center;">功能</th></tr></thead><tbody><tr><td style="text-align: center;">lea(加载有效地址)</td><td style="text-align: center;">取值（也可做运算）</td></tr><td style="text-align: center;">PROC，ENDP（伪指令）</td><td style="text-align: center;">子程序入口，出口</td></tr></tbody></table>
+| 指令名称 | 功能 |
+| :---: | :---: |
+| lea(加载有效地址) | 取值（也可做运算） |
+| PROC，ENDP（伪指令） | 子程序入口，出口 |
 
 8.字符串和数组
 
@@ -130,10 +160,42 @@ OF 溢出标志-----若操作数结果超出了机器能表示的范围,则产�
 ### 0*02快捷指令与功能图
 
 功能栏
-<img src="https://i.loli.net/2018/11/30/5c0095e679d85.png" alt="菜单窗口" data-bd-imgshare-binded="1"> 
+![菜单窗口](https://i.loli.net/2018/11/30/5c0095e679d85.png)
 
-<table><thead><tr><th style="text-align: center;">序号(编号)</th><th style="text-align: center;">功能</th><th style="text-align: center;">快捷键</th></tr></thead><tbody><tr><td style="text-align: center;">1</td><td style="text-align: center;">打开新的可执行文件</td><td style="text-align: center;">F3</td></tr><tr><td style="text-align: center;">2</td><td style="text-align: center;">重新载入程序</td><td style="text-align: center;">Ctrl+F2</td></tr><tr><td style="text-align: center;">3</td><td style="text-align: center;">关闭程序</td><td style="text-align: center;">Alt+F2</td></tr><tr><td style="text-align: center;">4</td><td style="text-align: center;">运行程序</td><td style="text-align: center;">F9</td></tr><tr><td style="text-align: center;">5</td><td style="text-align: center;">暂停正在运行的程序</td><td style="text-align: center;">F12</td></tr><tr><td style="text-align: center;">6</td><td style="text-align: center;">单步步入</td><td style="text-align: center;">F7</td></tr><tr><td style="text-align: center;">7</td><td style="text-align: center;">单步步过</td><td style="text-align: center;">F8</td></tr><tr><td style="text-align: center;">8</td><td style="text-align: center;">跟踪步入</td><td style="text-align: center;">Ctrl+F11</td></tr><tr><td style="text-align: center;">9</td><td style="text-align: center;">跟踪步过</td><td style="text-align: center;">Ctrl+F12</td></tr><tr><td style="text-align: center;">10</td><td style="text-align: center;">执行到返回</td><td style="text-align: center;">Ctrl+F9</td></tr><tr><td style="text-align: center;">11</td><td style="text-align: center;">转到反汇编窗口中的地址(转到表达式)</td><td style="text-align: center;">Ctrl+G</td></tr><tr><td style="text-align: center;">12</td><td style="text-align: center;">显示记录窗口</td><td style="text-align: center;">Alt+L</td></tr><tr><td style="text-align: center;">13</td><td style="text-align: center;">显示模块窗口</td><td style="text-align: center;">Alt+E</td></tr><tr><td style="text-align: center;">14</td><td style="text-align: center;">显示内存窗口</td><td style="text-align: center;">Alt+M</td></tr><tr><td style="text-align: center;">15</td><td style="text-align: center;">显示线程窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">16</td><td style="text-align: center;">显示窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">17</td><td style="text-align: center;">显示句柄窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">18</td><td style="text-align: center;">显示CPU窗口</td><td style="text-align: center;">Alt+C</td></tr><tr><td style="text-align: center;">19</td><td style="text-align: center;">显示补丁窗口</td><td style="text-align: center;">Alt+P</td></tr><tr><td style="text-align: center;">20</td><td style="text-align: center;">显示调用堆栈窗口</td><td style="text-align: center;">Alt+K</td></tr><tr><td style="text-align: center;">21</td><td style="text-align: center;">显示断点窗口</td><td style="text-align: center;">Alt+B</td></tr><tr><td style="text-align: center;">22</td><td style="text-align: center;">显示参考窗口</td><td style="text-align: center;">Alt+R</td></tr><tr><td style="text-align: center;">23</td><td style="text-align: center;">显示Run跟踪窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">24</td><td style="text-align: center;">显示源码窗口</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">25</td><td style="text-align: center;">调试选项</td><td style="text-align: center;">Alt+O</td></tr><tr><td style="text-align: center;">26</td><td style="text-align: center;">界面选项</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">27</td><td style="text-align: center;">帮助</td><td style="text-align: center;">无</td></tr><tr><td style="text-align: center;">补充</td><td style="text-align: center;">返回上一步</td><td style="text-align: center;">ESC</td></tr><tr><td style="text-align: center;">补充</td><td style="text-align: center;">书签</td><td style="text-align: center;">：</td></tr><tr><td style="text-align: center;">补充</td><td style="text-align: center;">回到入口地址</td><td style="text-align: center;">*</td><tr><td style="text-align: center;">补充</td><td style="text-align: center;">跳过</td><td style="text-align: center;">F4</td>
-<tr><td style="text-align: center;">补充</td><td style="text-align: center;">断点</td><td style="text-align: center;">F2</td>
+| 序号(编号) | 功能 | 快捷键 |
+| :---: | :---: | :---: |
+| 1 | 打开新的可执行文件 | F3 |
+| 2 | 重新载入程序 | Ctrl+F2 |
+| 3 | 关闭程序 | Alt+F2 |
+| 4 | 运行程序 | F9 |
+| 5 | 暂停正在运行的程序 | F12 |
+| 6 | 单步步入 | F7 |
+| 7 | 单步步过 | F8 |
+| 8 | 跟踪步入 | Ctrl+F11 |
+| 9 | 跟踪步过 | Ctrl+F12 |
+| 10 | 执行到返回 | Ctrl+F9 |
+| 11 | 转到反汇编窗口中的地址(转到表达式) | Ctrl+G |
+| 12 | 显示记录窗口 | Alt+L |
+| 13 | 显示模块窗口 | Alt+E |
+| 14 | 显示内存窗口 | Alt+M |
+| 15 | 显示线程窗口 | 无 |
+| 16 | 显示窗口 | 无 |
+| 17 | 显示句柄窗口 | 无 |
+| 18 | 显示CPU窗口 | Alt+C |
+| 19 | 显示补丁窗口 | Alt+P |
+| 20 | 显示调用堆栈窗口 | Alt+K |
+| 21 | 显示断点窗口 | Alt+B |
+| 22 | 显示参考窗口 | Alt+R |
+| 23 | 显示Run跟踪窗口 | 无 |
+| 24 | 显示源码窗口 | 无 |
+| 25 | 调试选项 | Alt+O |
+| 26 | 界面选项 | 无 |
+| 27 | 帮助 | 无 |
+| 补充 | 返回上一步 | ESC |
+| 补充 | 书签 | ： |
+| 补充 | 回到入口地址 | \* |
+| 补充 | 跳过 | F4 |
+| 补充 | 断点 | F2 |
 
 
 

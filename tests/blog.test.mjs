@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parse } from 'yaml';
+import { markdownIssues, parseMarkdown } from '../cms/markdown.js';
 import { importNotes } from '../scripts/notes.mjs';
 import { checkAdmin } from '../scripts/admin.mjs';
 
@@ -179,12 +180,18 @@ test('核验实际文章的搜索索引、目录锚点、图片和代码块', t 
     }
     // Chroma collapses extra final newlines. Keep all other whitespace and never log command contents.
     const entities = { lt: '<', gt: '>', amp: '&', quot: '"', '#39': "'", '#34': '"' };
-    const expected = [...body.matchAll(/^(\x60{3,}|~{3,})[^\n]*\n([\s\S]*?)^\1[ \t]*$/gm)].map(m => m[2]);
+    assert.deepEqual(markdownIssues(body), [], source + ' 与后台正文兼容校验不一致');
+    const expected = [];
+    function collectCode(node) {
+      if (node.type === 'code') expected.push(node.value);
+      node.children?.forEach(collectCode);
+    }
+    collectCode(parseMarkdown(body));
     const actual = [...article.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/g)].map(m => m[1]
       .replace(/<[^>]*>/g, '').replace(/&(lt|gt|amp|quot|#39|#34);/g, (_, key) => entities[key]));
     assert.equal(actual.length, expected.length, source + ' 代码块数量不符');
-    expected.forEach((value, i) => assert.ok(value.replace(/\n+$/, '\n') === actual[i],
-      source + ' 第 ' + (i + 1) + ' 个代码块渲染后有差异'));
+    expected.forEach((value, index) => assert.ok(actual[index] === value.replace(/\n*$/, '\n'),
+      source + ' 第 ' + (index + 1) + ' 个代码块渲染后有差异'));
     blocks += actual.length;
   }
   t.diagnostic('已验证 ' + posts.length + ' 篇文章和 ' + blocks + ' 个代码块');

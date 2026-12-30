@@ -35,8 +35,9 @@ collections:
       - name: body
         label: 正文
         widget: markdown
-        hint: '默认编辑 Markdown，也可切换到富文本。图片建议放在文章目录，保存后到博客预览。'
+        hint: '右侧预览随未保存的编辑更新；打开博客链接只看已部署版本。支持 Markdown 和兼容的富文本；原始 HTML 会在保存前报错，不会自动删改。表格内换行用 {{< br >}} 或“表格内换行”。图片建议放在文章目录。'
         modes: [raw, rich_text]
+        sanitize_preview: true
         # Hugo 禁止原始 HTML，图注会使 CMS 输出无法渲染的 figure 标签。
         image_fields: [src, alt, title, link]
-        editor_components: [code-block, image, more]
+        editor_components: [code-block, image, more, line-break]

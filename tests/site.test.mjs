@@ -7,6 +7,8 @@ import { runInNewContext } from 'node:vm';
 import { parse } from 'yaml';
 import { checkSite, siteURL } from '../scripts/site.mjs';
 import { adminConfig, checkAdmin } from '../scripts/admin.mjs';
+import { markdownIssues, validatePost } from '../cms/markdown.js';
+import { registerBlogEditor } from '../cms/preview.js';
 
 function fixture(t) {
   const root = mkdtempSync(resolve('.tools/site-test-'));
@@ -51,6 +53,127 @@ test('Pages 正式构建沿用 hugo.yaml 的根地址，子路径仅用于试构
   for (const scope of [workflow, build, release]) assert.equal(scope.env?.HUGO_BASEURL, undefined);
   assert.ok(build.steps.some(step => step.if === "steps.pages.outcome == 'skipped'" &&
     step.run === 'npm run build -- --baseURL https://example.org/blog/'));
+  assert.deepEqual(workflow.on.push.branches, ['main']);
+  assert.deepEqual(workflow.on.pull_request.branches, ['main']);
+  assert.ok(Object.hasOwn(workflow.on, 'workflow_dispatch'));
+  assert.equal(workflow.on.push.paths, undefined);
+  assert.deepEqual(workflow.permissions, { contents: 'read' });
+  assert.deepEqual(build.permissions, { contents: 'read', pages: 'read' });
+  assert.deepEqual(workflow.jobs.deploy.permissions, { pages: 'write', 'id-token': 'write' });
+  assert.equal(workflow.concurrency['cancel-in-progress'], false);
+  assert.match(workflow.jobs.deploy.if, /github\.ref == 'refs\/heads\/main'.*github\.event_name != 'pull_request'/);
+  assert.match(build.steps.find(step => step.id === 'pages').if, /vars\.DEPLOY_PAGES == 'true'.*github\.event_name != 'pull_request'/);
+  assert.ok(build.steps.findIndex(step => step.run === 'npm test') < build.steps.indexOf(release));
+  assert.ok(build.steps.every(step => !step['continue-on-error']));
+});
+
+test('后台正文校验按 Markdown 语法识别 HTML，不改动正文或误伤代码和链接', () => {
+  const valid = [
+    '# 标题\n\n普通文本和 **强调**',
+    '```html\n<div><img src="example.png"></div>\n```',
+    '~~~html\n<br>\n~~~',
+    '    <table><tr><td>缩进代码</td></tr></table>',
+    '> ```html\n> <script>示例</script>\n> ```',
+    '- `内联 <span>` 和 ``带 ` 的 <br>``',
+    '\\<div> 转义；&lt;img&gt; 实体',
+    '<https://example.org/> 和 <author@example.org>',
+    '[链接](https://example.org/ "<title>")\n![图片](example.png "<title>")',
+    '<!--more-->\n\n<!-- 注释 <div> -->',
+    '| 标题 |\n| --- |\n| 第一行{{< br >}}第二行 |',
+  ];
+  for (const body of valid) {
+    const data = { title: '未保存', body };
+    assert.deepEqual(markdownIssues(body), [], body);
+    assert.equal(validatePost({ data }), undefined, body);
+    assert.deepEqual(data, { title: '未保存', body });
+  }
+  for (const body of ['正文 <br> 换行', '<div>段落</div>', '<img src="example.png">',
+    '| 表格 |\n| --- |\n| <em>内容</em> |', '<!-- 注释 --><img src=x><!-- 结尾 -->',
+    '| 表格 |\n| --- |\n| `未闭合 <br> |\n| 另一个 ` |',
+    '{{< br extra >}}', '{{% br %}}']) {
+    assert.ok(markdownIssues(body).length, body);
+    const data = { body };
+    assert.ok(validatePost({ data }).body.length);
+    assert.equal(data.body, body);
+  }
+  assert.equal(markdownIssues('第一行\n\n正文 <br> 换行')[0].line, 3);
+});
+
+test('文章预览读取当前未保存字段，正文和资源交给 CMS widget，换行不接收 HTML', () => {
+  const registrations = {};
+  const CMS = {
+    React: { createElement: (type, props, ...children) => ({ type, props, children }) },
+    registerPreviewTemplate: (name, template) => { registrations[name] = template; },
+    registerPreviewStyle: (style, options) => { registrations.style = { style, options }; },
+    registerEditorComponent: definition => { registrations.component = definition; },
+    registerValidator: validator => { registrations.validator = validator; },
+  };
+  registerBlogEditor(CMS, 'preview-css');
+  assert.deepEqual(registrations.style, { style: 'preview-css', options: { raw: true, collection: 'posts' } });
+  assert.equal(registrations.validator.collection, 'posts');
+  assert.equal(registrations.validator.validate, validatePost);
+  const component = registrations.component;
+  assert.equal(component.type, 'inline');
+  assert.ok(component.pattern.test('第一行{{< br >}}第二行'));
+  assert.ok(!component.pattern.test('{{< br onclick="test" >}}'));
+  assert.equal(component.toInline({ html: '<img src=x>' }), '{{< br >}}');
+  assert.deepEqual(component.toPreview({ html: '<img src=x>' }), { type: 'br', props: undefined, children: [] });
+  let data = { title: '初始标题', body: '初始正文', draft: true, date: '2026-12-30', author: '作者' };
+  const props = {
+    entry: { getIn: path => data[path[1]] },
+    widgetFor: name => ({ widget: name, value: data[name], asset: 'blob:current-image' }),
+  };
+  const initial = registrations.posts(props);
+  assert.equal(initial.children[1].children[0], '初始标题');
+  assert.deepEqual(initial.children.at(-1).children[0], { widget: 'body', value: '初始正文', asset: 'blob:current-image' });
+  data = { ...data, title: '<img src=x onerror=test>未保存标题', body: '修改后的正文', draft: false };
+  const current = registrations.posts(props);
+  assert.equal(current.children[1].children[0], data.title);
+  assert.equal(current.children.at(-1).children[0].value, '修改后的正文');
+  assert.match(current.children[0].children[0], /未保存.*不代表已发布/);
+  assert.match(current.children[3].children[0], /发布时间.*部署/);
+  assert.doesNotMatch(JSON.stringify(current), /dangerouslySetInnerHTML/);
+  data = { ...data, body: '正文 <br> 未保存' };
+  assert.equal(registrations.posts(props).children[4].props.role, 'alert');
+  const bodyField = parse(readFileSync('static/admin/config.yml', 'utf8')).collections[0].fields.find(field => field.name === 'body');
+  assert.equal(bodyField.sanitize_preview, true);
+  assert.ok(bodyField.editor_components.includes('line-break'));
+});
+
+test('Hugo 与后台的正文规则兼容，保留表格换行、对齐、图片及任务嵌套', t => {
+  const { content, dest, hugo } = fixture(t);
+  const post = join(content, 'posts/check');
+  mkdirSync(post, { recursive: true });
+  const file = join(post, 'index.md');
+  const prefix = '---\ntitle: 兼容检查\ndate: 2024-01-02T09:00:00+08:00\n---\n';
+  const body = [
+    '<!--more-->', '<!-- 注释 <div> -->',
+    '| 指令 | 步骤 |', '| :---: | :---: |', '| `mov a,b` | 第一步{{< br >}}第二步 |', '',
+    '![说明](https://example.org/image.png)', '',
+    '- [外层](https://example.org/)', '', '  -', '    - [ ] 未选', '  -', '    - [x] 已选',
+    '  - 特色', '    - **强调**', '',
+    '```html', '<div>代码示例</div>', '```', '', '    <br>缩进代码', '',
+    '`内联 <img>` 与 <https://example.org/>',
+  ].join('\n');
+  assert.deepEqual(markdownIssues(body), []);
+  writeFileSync(file, prefix + body);
+  const build = () => hugo('--destination', dest, '--baseURL', 'http://localhost:1313/', '--printPathWarnings', '--panicOnWarning');
+  build();
+  const page = readFileSync(join(dest, 'posts/check/index.html'), 'utf8');
+  assert.match(page, /text-align: center/);
+  assert.match(page, /第一步<br>\s*第二步/);
+  assert.match(page, /alt="说明"/);
+  assert.match(page, /href="https:\/\/example.org\/"/);
+  assert.equal((page.match(/type="checkbox"/g) ?? []).length, 2);
+  assert.equal((page.match(/checked=""/g) ?? []).length, 1);
+  assert.match(page, /<strong>强调<\/strong>/);
+  assert.ok(page.replace(/<[^>]*>/g, '').includes('&lt;div&gt;代码示例&lt;/div&gt;'));
+  for (const invalid of ['<div>原始 HTML</div>', '{{< br "extra" >}}', '{{% br %}}']) {
+    writeFileSync(file, prefix + invalid);
+    assert.ok(markdownIssues(invalid).length);
+    assert.throws(build);
+  }
+  assert.equal(parse(readFileSync('hugo.yaml', 'utf8')).markup.goldmark.renderer.unsafe, false);
 });
 
 test('显式子路径、文章预览和令牌登录配置校验', () => {
