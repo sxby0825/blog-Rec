@@ -1,130 +1,575 @@
 ---
-title: "我折腾过的网络服务：代理、远程联机、图床和软路由"
+title: 我折腾过的网络服务：代理、远程联机、图床和软路由
 date: 2020-11-07T10:20:00+08:00
 draft: false
-description: "从手机流量账单写到家用网络，保留 NAT、多人联机、Traccar 安装与脱敏配置、图床和云服务记录。"
 author: Believe firmly
+description: 从手机流量账单写到家用网络，保留 NAT、多人联机、Traccar 安装与脱敏配置、图床和云服务记录。
 tags:
   - web技术
   - 网络
 categories: []
 ---
 
-想和远方的朋友玩一局本地双人游戏，出门又想翻家里的文件。我折腾网络服务，大多是从这些小需求开始的。后来博客里的图片一批批失效，我才意识到，自己手里留着源文件有多重要。
+#### 免流
 
+目前只有中国电信、中国联通还能免流，移动只有很少一部分地区还可以免还需要有定向原wap已限速（20kb）。
+
+##### 本地
+
+tinyproxy系列。个人喜欢用核心因为它省电基于底层转发快，推荐LLTables它完美支持最新版本的安卓系统，JJ、终极防跳、zjl等经过个人测试会断流。本地免流又分为 2种伪装方式。我打包了互联网上常见的模式以及[LLTables](https://share.weiyun.com/zmnyRrU6)防跳（因tiny已经停更可以用最新的CLNC完美支持安卓11,防跳用龙哥的）。code文件夹下是个人修改和整理的模式。代理的传输问题部分udp流量可能会不稳定（如打游戏，通话，会用到udp协议的任何应用），会导致转发的时候会出现协议断开等问题，解决方法1是直接再防跳里面通过uid放行或放行协议，2是通过tinyproxy转发吧流量转发到socker5，可以使用gost转发流量，安装代码如下：
 <!--more-->
 
-要找联机的办法，可以从 [NAT 类型](#异地联机时先看看-nat)往下读。翻家庭设备的安装记录，留意 [Traccar 的两处端口记录](#旧配置里的两处端口记录)。如果是回来找图床的，直接看[博客图片失效以后](#博客图片失效以后)。
-
-## 当年折腾的流量和代理
-
-### 本地和云端各做了什么
-
-第一节原来叫“免流”。那时候套餐里有定向流量，我想弄明白，为什么手机上显示传了这么多数据，运营商的账单却记成另一个数？手机按应用统计，套餐按计费规则结算，中间还可能经过代理和云服务器。先把这三处各自能看见的内容摆在一起。
-
-| 当时查看的位置 | 能看见什么 | 还缺哪一块 |
-| --- | --- | --- |
-| 手机本地 | 应用和系统各用了多少流量 | 套餐归类、结算时间和优惠规则 |
-| 运营商账单 | 普通流量、定向流量与费用 | 具体是应用里的哪一次操作 |
-| 云服务器 | 入站和出站流量、连接时间 | 手机端的资费和实际体验 |
-
-有些网页里的视频、封面和正文来自不同位置，用户看上去只打开了一个页面。要核对账单，我会把套餐规则、统计周期和当时的操作放在一起看，最后以实际结算为准。
-
-### 服务端、客户端和中间这一段
-
-我把 Squid、Tiny、GOST、SS、SSR、V2Ray 和 KCPTUN 的资料记在了一起，还抄过服务端和客户端的配置。时间一长，最容易弄混的是哪台机器在接收连接、哪台机器在主动访问，以及自己眼前这个界面属于哪一端。
-
-旧笔记里提到协议、传输和混淆。排查自己的网络，我会把应用看到的地址、代理实际连到的服务和最终计费分开记。某一端显示连接成功，只能说明这一段完成了。远端有没有收到，得去看另一端的记录。
-
-## 让家里的服务在外面也能用
-
-当时我对比过 nps 和 frp。人在外面，要打开的是家里的文件、网页，还是一台电脑的桌面？先把用途说清楚，才能分清哪个是服务入口，哪个是管理界面。
-
-我会把家庭设备、出口路由、云端服务和随身电脑画在同一张纸上，再把端口用途写到各自旁边，管理端口另列。
-
-我会只给自己的设备留必要的访问权限。用来管理路由器、网盘和服务器的后台都单独保护，临时联机结束后也记得回收授权。
-
-## 代理列表和连通性
-
-旧记录里有一段读列表的脚本，后面紧跟着几张软件窗口。现在我更关心每个窗口里的“成功”到底指哪件事。
-
-| 旧笔记里的条目 | 我希望保留的观察 |
-| --- | --- |
-| 本地监听和上游服务 | 程序是否正常启动，日志能否区分本机和远端 |
-| Socks Proxy Checker | 在那个时间点，连接是否能建立 |
-| Unfx Proxy Checker | 同样的环境里，延迟有没有明显变化 |
-| Gather Proxy | 列表的状态、类型和时间是否仍然对应得上 |
-
-公共列表很容易过期，地址和延迟也说明不了谁在保管数据。日常登录和文件传输，我只用自己信任的网络。要重看一段测试，把当时的时间、网络和目标服务名称留住更有价值。
-
-## 一台云主机上，我还放过什么
-
-### 站点、文件和反向代理
-
-[![nginxWebUI 旧版站点设置窗口，上半区为协议和监听端口等站点选项，下半区有位置和代理目标](webui-site.webp)](webui-site.webp)
-
-*旧图的站点编辑区。 [旧稿原图](http://www.nginxwebui.cn/img/server.jpeg)*
-
-图上半部分是站点本身的设置，下半部分才是不同路径转给哪个服务。对我这种隔一段时间才回来看面板的人，留着这一张图，就能想起为什么域名能打开、某个目录却一直报错。
-
-文件中转我记过 Serv-U 和 FTP。个人网盘那一栏有 OneManager-php 和 OneDrive，下载器还记过 aria2。面板安装、磁盘分区和下载服务原来抄在同一块。真换机器时，先确认挂载位置和备份，再决定要恢复哪些服务，省得重装一次把文件位置弄丢。
-
-### 编程、消息和监控
-
-[![JupyterLab 的两个窗口叠在一起，左侧有文件树，右侧并排放置启动器、笔记本和图表](jupyterlab.webp)](jupyterlab.webp)
-
-*[Jupyter 项目的界面示例](https://jupyter.org/)。*
-
-JupyterLab 最让我喜欢的是左边能翻文件，右边留着笔记和图，一段实验代码和跑出来的结果能放在一起看。
-
-做小硬件时，我还考虑过 MQTT 消息服务和 OTA 升级。设备有没有连上，看连接记录。升级包是哪一版，看版本记录。服务占了多少资源，再看 Beszel 这类监控面板。
-
-## 异地联机时先看看 NAT
-
-我用 [NatTypeTester](https://github.com/HMBSbige/NatTypeTester/releases/) 看当前网络的 NAT 类型。当时记下了四种情况。
-
-| 类型 | 我用来区分它们的特点 |
-| --- | --- |
-| Full Cone NAT | 完全圆锥型，外部主机连接已有映射时限制较少 |
-| Restricted Cone NAT | 地址限制圆锥型，限制外部主机的地址 |
-| Port Restricted Cone NAT | 除了地址，还要看端口 |
-| Symmetric NAT | 和不同的公网主机通信时，分别建立对应的映射 |
-
-我用过 [ZeroTier](https://www.zerotier.com/) 做异地组网。共享内网网段时，要对照云面板的路由、转发设备上的配置和随身电脑上的静态路由。还试过 [EasyN2N](https://bugxia.com/357.html)，搭起来方便，但我当时对它的安全性有顾虑，只拿来临时联机。
-
-### 和朋友一起玩本地游戏
-
-有些双人游戏只支持本地游玩。[Parsec](https://web.parsec.app/) 可以共享画面，把朋友的按键也传过来。后来我感觉延迟比最初大了些，不过还能一起玩。
-
-想让几个人共用一台电脑时，我还试过 ASTER。多接一套显示器、键盘和鼠标，就能多一个工作位置。麦克风、音响和手柄按需要加。显示器可以用 VGA、DVI、HDMI 或 DP，也可以考虑 USB、无线或局域网连接的外接显示设备。
-
-[![ASTER 旧版座席面板，左边是设备，右边的两列分别有显示器 1.1、1.2 和各自的键鼠](aster-seats.png)](aster-seats.png)
-
-*图中两列绿色区域对应两个工作位置。顺着每列往下看，显示器和分给它的键盘、鼠标是一套。[旧稿原图](https://pic.rmb.bdstatic.com/bjh/1f3a1dee4dcf20240e0e1b544d5970e6.png)*
-
-### 一机多开和一机多访
-
-先分清想增加的是工作位置，还是登录会话。一机多开时，看谁用哪套键盘、鼠标和屏幕。远程访问时，还得知道谁在登录、会话有没有保留、上个人的文件存了没有。要不要重启，我会先到任务管理器的用户页核对。
-
-[![任务管理器的用户页有两行会话记录，右侧按用户分别列出 CPU、内存、磁盘、网络和 GPU 用量](user-sessions.png)](user-sessions.png)
-
-*旧稿的用户页，姓名和头像替换为 A、B。*
-
-这张图里的两行各有自己的资源用量。哪怕眼前只有一个桌面，另一行的程序还可能在工作。重启之前，得先确定另一位使用者已经存好文件。
-
-## Traccar 和家庭设备
-
-[Traccar](https://www.traccar.org/) 是开源 GPS 定位系统，[后端项目](https://github.com/traccar/traccar) 用 Java 开发。我当时测试的精度在 10 米左右，安卓、苹果设备和浏览器插件用起来都很方便。
-
-[![Traccar 旧版下载页的两张手机端卡片，左边是 Android 客户端，右边是 iOS 客户端](traccar-clients.png)](traccar-clients.png)
-
-*截取自[当时的客户端下载页截图](https://ftp.bmp.ovh/imgs/2021/06/07b273086a4f4432.png)，现在的入口可以看 [Traccar 官网](https://www.traccar.org/client/)。*
-
-手机端和服务器端要分开看。图里的两个客户端装在自己的手机上，下面这组 Linux 安装记录对应的是服务端。
-
-搭测试环境时，我先准备好 JDK 和 MySQL。当时记下的 Web 端口是 `8020`，定位服务端口是 `5055`。
-
 ```bash
+wget https://jacdn.kieng.cn/gost/gost.sh && bash gost.sh
+```
+
+![](https://blog.kieng.cn/wp-content/uploads/2020/08/2020080807281914.png)
+tiny服务运行过后可以通过访问tiny.cc查看状态
+![](https://s1.ax1x.com/2020/09/22/wL03J1.png)
+以下是对日常用到的协议做一点整理，当然一个软件会包含多个协议也是正常的，就好比更新游戏可以（http）免但是你登陆不了游戏（udp、tcp）。
+http/https：如果是由客户端间歇性的发起无状态的查询(贪玩蓝月，部分传奇，页游)
+tcp：如果客户端和服务器都可以独立发包，但是偶尔发生延迟可以容忍（垃圾三国杀，纸牌游戏等）
+udp：如果客户端和服务器都可以独立发包，而且无法忍受延迟（比如：大多数的多人动作类游戏，王者，吃鸡等）
+
+###### 免流原理
+
+1.运营商（net）：目前大部分本地免流使用了运营商或者对应软件公司提供的免流白名单IP（百度、优酷、天翼、uc等）。其实就是运营商与软件在公网部署了一台或多台代理服务器。然后通过本地转发一个带有伪装的参数，让运营商误以为是免费流量所以在网络连接该IP地址时计费系统不计算产生流量。
+2.纯本地（wap）：还有一种方式以前非常流行纯本地转发。这种方式完全不使用代理IP，通过tiny核心转发给运营商一个你精心构造的数据包，这个数据包需要想办法绕过系统的检查不然它检查到你的正常流量，通常是在真host请求后添加一个伪装host。类似云免原理。
+
+###### 运营商验证原理
+
+常见的三种方式如下，如有需要可以进行抓包（httpcanary，wicap，wireshark）验证参数以及ip字段记住要开流量抓包喔，postman可以自定义http头部，用于检测代理服务器是否可用。
+
+百度直连（是静态的验证参数）:三网通用只要包含百度免流包就可以使用。原理是连接了百度代理IP并发送了一个X-T5-Auth参数，流量转发给了百度，百度识别到X-t5参数验证过后认为你是合法的免流接入点，然后转到运营商运营商告诉它这个人是通过了免费检查的，然后计费系统放行。
+王卡动态（动态验证参数）：原理同上验证参数为Q-GUID、Q-Token。验证参数通过时间过期。
+UC（联通静态，电信动态）：原理同上验证参数为Proxy-Authorization，电信版的UC验证字段随host变化会自动改变。正常的免流方法是无效的。一个验证字段只能打开一个网址host。
+
+纯本地转发这个属于大部分运营商都会有的免流状况。因为wap时代10.0.0.172、10.0.0.200等等内网代理包含较多的查话费、查流量、内网免流影视站点等。因为历史原因，这部分代理能访问外网。且伪装host后可以达到免流使用效果。现在已经很少有wap接入点使用了，因为绕过难度很高需要反复测试网络连通性与免流性。所以net免流是趋势，还有wap接入点传输速率比net慢。
+
+##### 云免
+
+###### 免流原理
+
+原理和本地伪装免流类似，流量先转发到搭建的服务器（此服务器带伪装）然后服务器吧流量转发到运营商，运营商验证就去服务器验证了，服务器返回给客户端（2端都有伪装，且数据包格式由服务端提供很方便人为编写可能会出错但机器是完整的数据包，端到端之间的传输是很稳得协议都能完美传输）。
+SSR、v2ray添加混淆URL为免流host，即可实现。其中中国联通需要80、443端口。中国电信只要host对应则自动免流，对端口无要求。
+
+圣子免流原理解释(现在流行用cns):
+假设原请求为
+
+```
+CONNECT 123.com:443 HTTP/1.1
+Host: 123.com
+```
+
+修改后的请求为
+
+```
+CONNECT 免流网址:443 HTTP/1.1
+host: 123.com:443
+```
+
+   如果这个请求不用圣子IP而是用联通移动电信的正常网关（10.0.0.17210.0.0.200）的话
+网关就会直接访问免流网址而不是正常的123.com这就导致上不了网。
+   然而用圣子网关的话，由于圣子网关在有host的情况下无视CONNECT行的免流网址，然后直接去访问Host行的网址，这样一来既可以上网，又把CONNECT行给伪装了，于是就免了,其实原理和http部分差不多，不过免HTTP比https容易多了。
+
+###### 服务端搭建
+
+V2:
+1.先在服务器下载[服务端](https://share.weiyun.com/QPki9o6z)和[服务器客户端-64](https://share.weiyun.com/HioAgP0v)并解压。
+2.打开v2ray客户端新建一个vmess服务器，然后右键导出config.json配置文件。
+![](https://s1.ax1x.com/2020/09/22/wL357V.png)
+3.覆盖服务端里面的json文件。并启动wv2ray,搞定
+![](https://s1.ax1x.com/2020/09/22/wL3400.png)
+
+圣子ip（http用tinyproxy，https用squid--或者用最简单的mproxy与CNS）：
+http——对应的首头如下
+
+    http_first="[M] k.youku.com http://[H][U] [V]\r\nConnection: Keep-Alive\r\nHost: k.youku.com\r\n";
+
+https——对应的首头如下
+
+    https_first="CONNECT m-yk.ykimg.com http://[H]/ [V]\r\nHost:m-yk.ykimg.com\r\n";
+
+squid配置如下：
+
+```
+#
+# Recommended minimum configuration:
+#
+
+# Example rule allowing access from your local networks.
+# Adapt to list your (internal) IP networks from where browsing
+# should be allowed
+acl localnet src 10.0.0.0/8	# RFC1918 possible internal network
+acl localnet src 172.16.0.0/12	# RFC1918 possible internal network
+acl localnet src 192.168.0.0/16	# RFC1918 possible internal network
+acl localnet src fc00::/7       # RFC 4193 local private network range
+acl localnet src fe80::/10      # RFC 4291 link-local (directly plugged) machines
+
+acl SSL_ports port 443
+acl Safe_ports port 80		# http
+acl Safe_ports port 21		# ftp
+acl Safe_ports port 443		# https
+acl Safe_ports port 70		# gopher
+acl Safe_ports port 210		# wais
+acl Safe_ports port 1025-65535	# unregistered ports
+acl Safe_ports port 280		# http-mgmt
+acl Safe_ports port 488		# gss-http
+acl Safe_ports port 591		# filemaker
+acl Safe_ports port 777		# multiling http
+acl CONNECT method CONNECT
+
+#
+# Recommended minimum Access Permission configuration:
+#
+# Deny requests to certain unsafe ports
+http_access deny !Safe_ports
+
+# Deny CONNECT to other than secure SSL ports
+http_access deny CONNECT !SSL_ports
+
+# Only allow cachemgr access from localhost
+http_access allow localhost manager
+http_access deny manager
+
+# We strongly recommend the following be uncommented to protect innocent
+# web applications running on the proxy server who think the only
+# one who can access services on "localhost" is a local user
+#http_access deny to_localhost
+
+#
+# INSERT YOUR OWN RULE(S) HERE TO ALLOW ACCESS FROM YOUR CLIENTS
+#
+
+# Example rule allowing access from your local networks.
+# Adapt localnet in the ACL section to list your (internal) IP networks
+# from where browsing should be allowed
+http_access allow localnet
+http_access allow localhost
+
+# 让任何人可以访问 transparent开启透明
+http_access  allow  all
+
+# Squid 本地监听端口
+http_port  5000 
+
+
+
+# 上级代理转发服务配置
+#cache_peer 192.168.0.113  parent 5000  0 default
+#never_direct allow all
+
+# Uncomment and adjust the following to add a disk cache directory.
+#cache_dir ufs /var/spool/squid 100 16 256
+
+# Leave coredumps in the first cache dir
+coredump_dir /var/spool/squid
+
+#
+# Add any of your own refresh_pattern entries above these.
+#
+refresh_pattern ^ftp:		1440	20%	10080
+refresh_pattern ^gopher:	1440	0%	1440
+refresh_pattern -i (/cgi-bin/|\?) 0	0%	0
+refresh_pattern .		0	20%	4320
+##填写本机地址
+visible_hostname 192.168.0.113 
+#解析地址需要用到
+dns_nameservers 114.114.114.114 8.8.8.8  
+ 
+
+```
+
+###### 客户端使用以及伪装
+
+客户端可以直接导入vmess神秘代码，也可以手动输入，配置如下：
+![](https://ftp.bmp.ovh/imgs/2020/09/c1584d8343f7f689.jpg)
+这里提供一个[安卓客户端下载](https://share.weiyun.com/LiTOotTg)地址，也可以去[v2ray官网](https://v2ray.com/download)下载最新电脑版本。
+
+愿意折腾的小伙伴可以某宝买个wifi棒子把机刷了当随身路由器（记得卡要选择无限定向的）
+
+###### 混淆伪装
+
+转自：https://fanqiangdang.com/thread-3121-1-1.html
+
+```
+电信百度大圣卡（全国所有省份必免）：dx-baiducdnct.inter.iqiyi.com
+QQ音乐混淆参数：dl.stream.qqmusic.com
+梦想e卡混淆参数：imhdfs.icbc.com.cn
+梦想e卡混淆参数(福建已免)：v.icbc.com.cn
+爱奇艺混淆参数：data.video.qiyi.com
+优酷混淆参数：vali-dns.cp31.ott.cibntv.net
+高德地图混淆参数：mps.amap.com
+央视影音混淆参数：asp.cntv.myalicdn.com
+百度贴吧混淆参数：static.tieba.baidu.com
+微信混淆参数(遵义广州已免)：short.weixin.qq.com
+虾米音乐混淆参数：pic.xiami.net
+天翼视讯混淆参数：vod3.nty.tv189.cn
+钉钉混淆参数：tms.dingtalk.com
+微博混淆参数：tobe.vip.weibo.com
+微博混淆参数：new.vip.weibo.cn
+微博混淆参数：simg.s.weibo.com
+优酷混淆参数：push.m.youku.com
+优酷混淆参数：api.mobile.youku.com
+书旗混淆参数：spend1.shuqireader.com
+书旗混淆参数：c1.shuqireader.com
+优酷混淆参数：www.youku.com
+通用免流混淆参数B
+电信百度大圣卡（全国所有省份必免）：dx-baiducdnct.inter.iqiyi.com
+优酷：vali-dns.cp31.ott.cibntv.net#Range:bytes=25165824-32586598\nAccept: /
+爱看4G：ltevod.tv189.cn#Connection:Keep-Alive\nAccept-Encoding: gzip
+沃音乐：woif.10155.com#Accept-Encoding:gzip
+微信(深圳已免)：szminorshort.weixin.qq.com#Upgrade:mmtls\nAccept: /\nConnection:close\nContent-Length: 533\nContent-Type: application/octet-stream
+淘宝：adashbc.m.taobao.com#Accept-Encoding:gzip
+央视影音：asp.cntv.myalicdn.com#Icy-MetaData:1
+抖音：dm.toutiao.com#Connection:Keep-Alive\nAccept-Encoding: gzip
+百度：tbcdn.hiphotos.baidu.com#needginfo:1/nConnection: Keep-Alive/nUser-Agent: bdtb for Android 9.0.8.0
+爱奇艺：data.video.qiyi.com#Accept: /
+美团：apimeishi.meituan.com#Connection:Keep-Alive
+高德地图：mps.amap.com#Connection:Keep-Alive\nAccept-Encoding: gzip\nContent-Length: 680
+移动
+www.10086.cn
+mm.10086.cn
+抖音卡头条卡定向 有定向包可用：dm.toutiao.com
+抖音卡头条卡定向 有定向包可用：v9-dy.ixigua.com
+电信
+电信百度大圣卡（全国所有省份必免）：dx-baiducdnct.inter.iqiyi.com
+天翼视讯：h5.nty.tv189.com
+天翼视讯：vod3.nty.tv189.cn
+爱玩4G：open.4g.play.cn
+爱看4G： ltetp.tv189.com
+湖北电信：hb.10000shequ.com
+湖北电信：hb.10000shequ.com:8081
+电信天翼：dy3.nty.tv189.cn
+电信天翼：h5.nty.tv189.com
+电信天翼：ltewap.tv189.com
+电信天翼：tp.nty.tv189.com
+电信大王卡(可欠费使用)：lt.hn.189.cn:1082
+阿里鱼卡：mps.amap.com#Connection:Keep-Alive\nAccept-Encoding: gzip\nContent-Length: 680
+
+电信停机卡混淆：
+全国 a.189.cn
+四川 wap.sc.189.cn
+浙江 北京 wapzt.189.cn-----lt.wapzt.189.cn:1082
+广东 gd.189.cn/TS/recharge/tzUrl.html
+重庆Host webwebfenxi.189.cn:9000
+广西：wapgx.189.cn\r\nAccept: */*\r\n
+江苏:wapjs.189.cn
+湖南lt.hn.189.cn:1082
+mygw.alipay.coma.189.cn
+
+联通
+腾讯大王卡（优先测试，已免90%省份！）：wx.qlogo.cn#X-Online-Host:wx.qlogo.cn\nreferer: http://weixin.qq.com/?version=63 ...13000&signal=77\nConnection: Keep-Alive
+山东联通：m.t.17186.cn
+联通114圣子全国：114.255.201.163(重庆、河南、福建、湖南等地)
+哔哩哔哩：i1.hdslb.com
+哔哩哔哩：i0.hdslb.com
+浙江联通wo+：w.zj165.com
+联通wotv全国：wotv.17wo.cn（浙江、安徽、江苏）
+河北：hb.10000shequ.com
+湖北(优先wap接入点不免net)：box.10155.com
+沃音乐：box.10155.com
+沃阅读：partner.iread.wo.com.cn
+工商e卡：v.icbc.com.cn
+m.icbc.com.cn
+m.mall.icbc.com.cn
+elife.icbc.com.cn
+act.icbc.com.cn
+hit.icbc.com.cn
+pv.mall.icbc.com.cn
+mybank.icbc.com.cn
+腾讯大王卡（优先测试，已免90%省份！）：wx.qlogo.cn#X-Online-Host: wx.qlogo.cn\nreferer:http://weixin.qq.com/?version=63 ... 13000&signal=77\nConnection: Keep-Alive
+腾讯大王卡：szminorshort.weixin.qq.com#Upgrade:mmtls\nAccept: /\nConnection:close\nContent-Length: 533\nContent-Type: application/octet-stream
+腾讯大王卡：tx.flv.huya.com
+腾讯大王卡：short.weixin.qq.com
+腾讯大王卡：szextshort.weixin.qq.com
+short.weixin.qq.com
+电信百度大圣卡（全国所有省份必免）：dx-baiducdnct.inter.iqiyi.com
+百度圣卡：data.video.qiyi.com
+阿里宝卡：vali-dns.cp31.ott.cibntv.net
+阿里宝卡：gw.alicdn.com
+api.mobile.youku.com
+米粉卡混淆参数：api.ad.xiaomi.com
+〖微信〗mmbiz.qpic.cn
+〖微信〗shmmsns.qpic.cn
+〖QQ〗r.vip.qq.com
+〖QQ〗m.qpic.cn
+〖王者荣耀〗down-update.qq.com
+〖王者荣耀〗140.207.122.139
+〖王者茉耀〗58.247.215.101
+〖支付宝〗mdap.alipay.com
+〖芒果TV〗pcvideows.titan.mgtv.com
+〖西瓜视频〗v6-ppx.ixigua.com
+〖快手〗api.gifshow.com
+〖快手〗ali2.a.yximgs.com
+〖头条〗sf1-ttcdn-tos.pstatp.com
+〖新浪微博〗mjs.sinaimg.cn
+〖快手〗api.ksapisrv.com
+〖QQ音乐〗dl.stream.qqmusic.qq.com
+〖百度〗pic.rmb.bdstatic.com
+〖UC〗serverfile. ac.uc.cn
+〖网易〗s3.music.126.net
+〖微云〗sz-download.weiyun.com
+〖微云〗sh-download.weiyun.com
+〖微信〗mmbiz.qpic.cn
+〖百度〗vd3.bdstatic.com
+〖微信〗shmmsns.qpic.cn
+〖抖音〗v1-dy.ixigua.com
+〖腾讯视频〗livep.l.qq.com
+〖QQ空间登陆页面〗qzonestyle.gtimg.cn
+〖抖音/头条〗log.snssdk.com
+〖西瓜视频〗api.huoshan.com
+〖西瓜视频〗v11-xg.ixigua.com
+〖西瓜视频〗v9-dy-x.ixigua.co
+〖爱奇艺〗t7z.cupid.iqiyi.com
+〖百度知道〗zhidao.baidu.com
+〖好看视频/百度系〗hpd.baidu.com
+〖好看视频〗sv.baidu.com
+〖腾讯视频〗pgdt.gtimg.cn
+
+
+移动卡混淆：
+www.10086.cn
+mm.10086.cn
+抖音卡头条卡定向 有定向包可用：dm.toutiao.com
+抖音卡头条卡定向 有定向包可用：v9-dy.ixigua.com
+
+```
+
+#### 穿透代理服务器（推荐nps，https代理推荐frp）
+
+多系类软件比较：
+![](https://c4ys.com/wp-content/uploads/2019/08/image-1567046368640.png)
+
+NPS是一款轻量级，高性能，强大功能的内网穿透代理服务器。目前支持TCP，UDP流量转发，可支持任何TCP，UDP上层协议（访问内网网站，本地支付接口调试，SSH访问，远程桌面，内网dns解析等等……），仍支持内网http代理，内网socks5代理，p2p等，并具有功能强大的网络管理端。
+![](https://ftp.bmp.ovh/imgs/2020/09/60cae92d1835f180.png)
+
+客户端建立了过后就可以创建tcp隧道了（主客户端端口不能和监听端口冲突）：
+![](https://ftp.bmp.ovh/imgs/2020/09/60e65c83181e672d.png)
+
+
+现成的端口映射可以使用以下工具：
+1、ngrok：https://ngrok.com
+2、Sunny-Ngrok：https://www.ngrok.cc
+3、Natapp：https://natapp.cn
+
+
+#### 代理ip池
+
+这里先介绍一个github上很火的代理池开源项目，提取可用ip可以搭建一个该项目并吧可用ip数据入库。
+ProxyPool 爬虫代理IP池：https://github.com/jhao104/proxy_pool
+
+##### socks链接监听脚本
+
+做实验会遇到一些被waf等安全软件封锁ip的场景可以使用该小工具绕过ip检测，此脚本每次请求一个链接会随机获取ip-proxy.txt文件里的一个ip作为socks代理（推荐用socks5）。避免控制太输出太多无用信息已诠释日志，有需要二次开发的小伙伴可以自行输出日志记录功能。
+![](https://s31.aconvert.com/convert/p3r68-cdx67/91snv-h0bln.gif)
+
+```
+# -*- coding: utf-8 -*-
+# from hutaow
+import sys
+import socket
+import logging
+import threading
+import random
+local_ip = '0.0.0.0'
+local_port = 520
+PKT_BUFF_SIZE = 2048
+logger = logging.getLogger("代理日志")
+formatter = logging.Formatter('%(name)-12s %(asctime)s %(levelname)-8s %(lineno)-4d %(message)s', '%Y %b %d %a %H:%M:%S',)
+stream_handler = logging.StreamHandler(sys.stderr)
+stream_handler.setFormatter(formatter)
+# logger.addHandler(stream_handler)
+# logger.setLevel(logging.DEBUG)
+
+def tcp_mapping_worker(conn_receiver, conn_sender):
+    while True:
+        try:
+            data = conn_receiver.recv(PKT_BUFF_SIZE)
+        except Exception:
+            logger.debug('连接已关闭.')
+            break
+        if not data:
+            logger.info('没有收到更多数据.')
+            break
+        try:
+            conn_sender.sendall(data)
+        except Exception:
+            logger.error('发送数据失败。')
+            break
+        logger.info('Mapping > %s -> %s > %d bytes.' % (conn_receiver.getpeername(), conn_sender.getpeername(), len(data)))
+
+   ##关闭tcp线程和封装包线程,
+    conn_receiver.close()
+    conn_sender.close()
+    return
+
+
+def tcp_mapping_request(local_conn, remote_ip, remote_port):
+
+    while True:
+        remote_conn = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            #重连时间
+            remote_conn.settimeout(3)
+            remote_conn.connect((remote_ip, remote_port))
+        except Exception:
+            logger.error('关闭链接')
+            continue
+        threading.Thread(target=tcp_mapping_worker, args=(local_conn, remote_conn)).start()
+        threading.Thread(target=tcp_mapping_worker, args=(remote_conn, local_conn)).start()
+        return
+
+
+##从ips文本里面取代理
+def Loadips():
+    ip_list = []
+    ip = ['ip','port']
+    with open('ip-proxy.txt') as ips:
+        lines = ips.readlines()
+    for line in lines:
+        ip[0],ip[1] = line.strip().split(":")
+        ip[1] = eval(ip[1])
+        nip = tuple(ip)
+        ip_list.append(nip)
+    return ip_list
+
+
+###获取ip并打开socks监听接口吧一个随机ip值传入socke，封装好参数返回给tcp_mapping_request
+if __name__ == '__main__':
+    a =  Loadips()
+    local_server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    local_server.bind((local_ip, local_port))
+    local_server.listen(5)
+    logger.debug('启动了监听端口服务>' + local_ip + ':' + str(local_port) + ' ...')
+    while True:
+        try:
+            (local_conn, local_addr) = local_server.accept()
+            proxyip = random.choice(a)
+            prip = proxyip[0]
+            prpo= proxyip[1]
+        except KeyboardInterrupt:
+            local_server.close()
+            logger.debug('监听端口以停止.')
+            break
+        threading.Thread(target=tcp_mapping_request, args=(local_conn, prip, prpo)).start()
+        # logger.debug('收到来自客户端的请求  %s:%d.' % local_addr)
+```
+
+##### 软件验证ip可用性
+
+<article class="markdown-body entry-content container-lg" itemprop="text"><ul><li><p><a href="https://checkerproxy.net/" rel="nofollow">https://checkerproxy.net/</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox"> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 在线验证代理是否可用</li></ul></li><li><p>特色</p><ul><li><p>提供 http/https/socks5</p></li><li><p>支持筛选条件：多种</p></li><li><p>可直接复制全部代理ip:port</p></li></ul></li></ul></li></ul><br><ul><li><p><a href="http://spys.one/en/" rel="nofollow">http://spys.one/en/</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox"> 在线验证代理是否可用</li></ul></li><li><p>特色</p><ul><li><p>提供 http/https/socks5</p></li><li><p><strong>有谷歌云节点</strong></p></li><li><p>支持筛选条件：多种</p></li><li><p><a href="https://github.com/cyubuchen/Free_Proxy_Website/blob/master/GetProxyFromSPYSONE.py"><strong>戳这里抓取500个代理(ip:port)</strong></a></p></li></ul></li></ul></li></ul><br><ul><li><p><a href="http://www.gatherproxy.com/zh" rel="nofollow">http://www.gatherproxy.com/zh</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox"> 在线验证代理是否可用</li></ul></li><li><p>特色</p><ul><li><p>提供 http/https/socks4/socks5</p></li><li><p><a href="http://www.gatherproxy.com/zh/proxychecker" rel="nofollow"><strong>提供代理抓取和验证软件下载</strong></a>(windows)</p></li></ul></li></ul></li></ul><br><ul><li><p><a href="https://www.proxy-list.download/SOCKS5" rel="nofollow">https://www.proxy-list.download/SOCKS5</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox"> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox"> 在线验证代理是否可用</li></ul></li><li><p>特色</p><ul><li><p>提供 http/https/socks4/socks5</p></li><li><p>支持筛选条件：国家/地区</p></li><li><p><strong>提供 Proxy List API</strong></p></li><li><p>可直接下载代理txt文件，无需注册</p></li><li><p>可直接复制全部代理ip:port，无需注册</p></li></ul></li></ul></li></ul><br><ul><li><p><a href="https://premproxy.com/socks-list/" rel="nofollow">https://premproxy.com/socks-list/</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 在线验证代理是否可用（单次最多验证50个）</li></ul></li><li><p>特色</p><ul><li><p>提供 http/socks4/socks5</p></li><li><p>支持筛选条件：多种</p></li><li><p>可直接复制当页代理ip:port，无需注册</p></li></ul></li></ul></li></ul><br><ul><li><p><a href="https://hidemyna.me/en/proxy-list/" rel="nofollow">https://hidemyna.me/en/proxy-list/</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 在线验证代理是否可用（非会员单次最多验证100个）</li></ul></li><li><p>特色</p><ul><li><p>提供 http/https/socks4/socks5</p></li><li><p>支持筛选条件：多种</p></li><li><p>代理txt文件下载，需注册</p></li></ul></li></ul></li></ul><br><ul><li><p><a href="http://www.freeproxylists.net/zh/" rel="nofollow">http://www.freeproxylists.net/zh/</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox"> 在线验证代理是否可用</li></ul></li><li><p>特色</p><ul><li><p>提供 http/https</p></li><li><p>支持筛选条件：多种</p></li></ul></li></ul></li></ul><br><ul><li><p><a href="https://www.proxynova.com/proxy-server-list/" rel="nofollow">https://www.proxynova.com/proxy-server-list/</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox"> 在线验证代理是否可用</li></ul></li><li><p>特色</p><ul><li><p>提供 http</p></li><li><p>支持筛选条件：国家/地区  是否匿名</p></li><li><p><a href="https://www.proxynova.com/proxy-software/" rel="nofollow"><strong>提供代理软件+代理抓取+代理验证软件下载</strong></a>(windows)</p></li></ul></li></ul></li></ul><br><ul><li><p><a href="https://www.socks-proxy.net" rel="nofollow">https://www.socks-proxy.net</a></p><ul><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" checked=""> 是否要开科学上网</li></ul></li><li><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox"> 在线验证代理是否可用</li></ul></li><li><p>特色</p><ul><li><p>提供 http/https/socks4</p></li><li><p>支持筛选条件：多种</p></li><li><p><a href="https://github.com/cyubuchen/Free_Proxy_Website/blob/master/GetProxyFromSocks-proxy.py"><strong>戳这获取代理(ip:port)</strong></a></p></li></ul></li></ul></li></ul><br><ul><li>...</li></ul><br></article>
+
+###### 先使用Socks Proxy Checker
+
+可以通过右键导入剪贴板批量提取出ip端口号格式如--127.0.0.1:9999,然后批量验证ip有效性。
+大大节约了提取的时间非常好用的网页提取ip的软件。
+![](https://s1.ax1x.com/2020/09/22/wqvHzR.png)
+
+###### 在使用Unfx Proxy Checker测试延迟来提高ip的质量
+
+UI很漂亮，操作也很简单不需要看太多英文也可以正常使用在github也是开源项目。[github地址](https://github.com/assnctr/unfx-proxy-checker)
+![](https://camo.githubusercontent.com/48dff742edcb193c0637c0f6a48f40120fd99c1f1151105bcadb7ba0338aee38/68747470733a2f2f692e6962622e636f2f6a3562354373522f332e706e67)
+
+##### Gather Proxy验证ip是否可过墙（可选）
+
+主要功能是对采集到的代理进行有效性验证，验证结果会滚屏显示出来。包括代理的存活情况、延迟值、国家、类型等等信息。
+
+![img](https://raw.githubusercontent.com/myxiaoshen/mypic/main/gather-proxy-3.jpg)
+
+
+##### 开始使用
+
+最后吧测试过后还存活并且延迟低的ip放入与py脚本同级目录的ip-proxy.txt中就可以自动切换ip了。ps:同样可以挂云上喔👍
+
+
+
+#### 云端服务
+
+网站这些广泛的互联网服务这里就不再叙述了，对于做安全的小伙伴可以搭如x-ray、awvs联动。AdGuard 搭dns、信息收集器、小爬虫，再用ftp（可用serv-u搭建）做一个文件服务器，通过web随时随地都可以进行管理。当然编程的小伙伴还可以用来搭建即时通讯服务mqtt和OTA升级服务器以及图床都是非常方便的选择。
+
+大名鼎鼎的nginxWebUI负载均衡和反向代理
+![](http://www.nginxwebui.cn/img/server.jpeg)
+用来学习编程还可以整一个在线版的ide：jupyterlab
+![](https://jupyter.org/assets/homepage/labpreview.webp)
+
+轻量级beszel监控
+
+![image-20251104194738854](https://cdn.jsdelivr.net/gh/myxiaoshen/mypic/img/image-20251104194738854.png)
+
+还有一些出国旅游的机场搭建，这方面中专玩法参考[不良林教程](https://bulianglin.com/archives/ws.html)：下面提供一些一键搭建的脚本：
+
+```
+bbr（tcp加速）:
+wget -N --no-check-certificate "https://raw.githubusercontent.com/chiakge/Linux-NetSpeed/master/tcp.sh" && chmod +x tcp.sh && ./tcp.sh
+
+v2ray（tcp） :
+bash <(curl -s -L https://git.io/v2ray.sh)
+
+ssr（kcptun或tcp）:
+wget --no-check-certificate -O shadowsocks-all.sh https://raw.githubusercontent.com/teddysun/shadowsocks_install/master/shadowsocks-all.sh
+
+kcptun（udp）:
+wget --no-check-certificate https://github.com/kuoruan/shell-scripts/raw/master/kcptun/kcptun.sh
+
+bt:
+yum install -y wget && wget -O install.sh http://download.bt.cn/install/install_6.0.sh && sh install.sh
+bt磁盘分区：
+yum install wget -y && wget -O auto_disk.sh http://download.bt.cn/tools/auto_disk.sh && bash auto_disk.sh
+
+OneManager-php：https://github.com/qkqpttgf/OneManager-php
+
+aria2下载器：
+wget -N git.io/aria2.sh && chmod +x aria2.sh
+
+```
+
+#### 局域网联机（pptp等自带协议也行）
+
+测试当前网络的 NAT 工具[NatTypeTester](https://github.com/HMBSbige/NatTypeTester/releases/)
+![](https://github.com/HMBSbige/NatTypeTester/blob/master/pic/1.png)
+Full Cone NAT （完全圆锥型）:都允许与内网主机建立通信
+Restricted Cone NAT （地址限制圆锥型）:非公网主机P的 M、S均无法访问内网主机
+Port Restricted Cone NAT （端口限制圆锥型）:在受限圆锥型对IP有限制的基础上，继续增加对端口的限制还要细化是哪一个端口
+Symmetric NAT (对称型)：与不同的公网主机通信时，内网的IP与端口都会为这一次的通信建立一个唯一映射
+[zerotier](https://www.zerotier.com/)：端-端-（云面板管理）端
+需要共享内网网段，需要再云面板添加路由指向然后再跳板机上打开路由和路由转发和放行nat策略，windows同理。最后在移动电脑上设置一条静态路由确定内网指向就可以了。如需访路由器全设备需要在路由器上设置。
+![](https://www.zerotier.com/wp-content/uploads/2020/08/zerotier_logo_black.png)
+
+[EasyN2N](https://bugxia.com/357.html)：端-端-（云服务器上一键搭建）端，这是目前最简单的服务器搭建方式当时安全性很差，短暂联机可以使用非常方便
+![](https://files.catbox.moe/19t2gg.png)
+
+[parsec](https://web.parsec.app/):刷新远程互动认知的一款产品，可以解决某些游戏只能本地游玩的问题，可以远程和小伙伴通过屏幕共享发送按键的方式一起玩双人单机游戏，延迟目前用的人挺多的没有刚开始快了但是速度还是勉强能玩，有需求可以支持开发者们一波。
+![](https://files.catbox.moe/l82eca.png)
+
+##### 一机多开
+
+ASTER 是一个程序（并且只是一个软件！），它允许在单个 PC 的基础上创建几个工作场所（可游戏、视频、qq、网页互不干扰）
+如果要创建一个额外的工作场所 - 您只需将 1 台显示器（您可以连接到同一个视频卡）、键盘和鼠标连接到您的计算机（如果需要的话 - 麦克风、扬声器、操纵杆或游戏手柄）。
+
+显示器可以通过 VGA/DVI/HDMI/DP 电缆连接。也可以通过 USB 或 WIFI/LAN 连接使用外部显示器（最好是 DisplayLink 显示器）。安装和启动后，ASTER 将为每个用户提供自己独立的桌面。
+![](https://pic.rmb.bdstatic.com/bjh/1f3a1dee4dcf20240e0e1b544d5970e6.png)
+如果遇到进程限制的软件或者游戏使用sandboxie启动就行
+
+##### 一机多访
+
+需要用到[rdpwrap](https://github.com/stascorp/rdpwrap)和[SuperRDP](https://github.com/anhkgg/SuperRDP)，SuperRDP 是基于rdpwrap修改的，目前最新版本支持 Windows 11 预览版。安装后即可支持多用户登录了。在本机创建两个用户，我创建 wzz 和 wxy 两个用户，然后同时远程登录(注意把用户设为允许远程登录)。即使本机正在使用，远程用另一个用户登录，当前用户也不会被挤出去。在任务管理器中可以看到登陆用户信息：
+
+![](https://files.catbox.moe/wroyor.png)
+
+如果还有限制需要进入 gpedit.msc 查看 “计算机配置>管理模版>Windows 组件>远程桌面服务”根据需求更改即可
+
+#### 家人定位系统
+
+Traccar 是一个开源的 GPS 跟踪系统。此存储库包含基于 Java 的后端服务。它支持 170 多种 GPS 协议和 1500 多种型号的 GPS 跟踪设备。Traccar 可以与任何主要的 SQL 数据库系统一起使用,这款开源的 GPS 追踪系统，实测后效果不错，精度在10米左右。而且它支持安卓苹果以及浏览器插件非常的方便。
+![](https://ftp.bmp.ovh/imgs/2021/06/07b273086a4f4432.png)
+
+开源地址：https://github.com/traccar/traccar
+官网地址：https://www.traccar.org/
+
+搭建需要先安装java jdk和mysql环境，关键端口web:8020 后台定位:5055
+
+```
 wget https://github.com/traccar/traccar/releases/download/v4.12/traccar-linux-64-4.12.zip
 unzip traccar-linux-*.zip
 ./traccar.run	
@@ -133,13 +578,9 @@ cp traccar.xml /opt/traccar/conf/
 systemctl start traccar
 ```
 
-我在 `traccar.xml` 里记录了默认配置位置、Web 端口、地理编码开关、数据库连接和服务超时设置。
+traccar.xml配置文件如下:
 
-### 旧配置里的两处端口记录
-
-浏览器该连哪个端口？我的安装记录写的是 `8020`，下面 XML 里的 `web.port` 却是 `8082`。仅凭这两处，没法确认那台机器最终用的是哪一个，得看它实际加载的配置和监听结果。`5055` 另有用途，是当时记下的定位服务端口。
-
-```xml
+```
 <?xml version='1.0' encoding='UTF-8'?>
 
 <!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
@@ -153,64 +594,51 @@ systemctl start traccar
     <entry key='geocoder.enable'>false</entry>
 
     <entry key='database.driver'>com.mysql.jdbc.Driver</entry>
-    <entry key='database.url'>[DATABASE_URL]</entry>
-    <entry key='database.user'>[DATABASE_USER]</entry>
-    <entry key='database.password'>[DATABASE_PASSWORD]</entry>
+    <entry key='database.url'>jdbc:mysql://localhost/traccar?allowMultiQueries=true&amp;autoReconnect=true&amp;useUnicode=yes&amp;characterEncoding=UTF-8&amp;sessionVariables=sql_mode=''</entry>
+    <entry key='database.user'>root</entry>
+    <entry key='database.password'>你的MySQL密码</entry>
     
     <entry key='server.timeout'>120</entry>
 
 </properties>
 ```
 
-方括号里标的是数据库连接串、账号和口令的位置。家里使用定位服务，我会先和参与的人约好谁能查看、记录保留多久、什么时候停止共享。
+![](https://files.catbox.moe/pbg9ks.png)
 
-## 博客图片失效以后
+#### 搭建个人图床
 
-从 2024 年开始，我博客里的图片陆续打不开了。丢一张软件首页的截图还好。要是丢了一张接线图，正文又只剩一句“按图接好”，连我自己回头看都得重新猜一遍。
+24年开始本博客的图片大部分都炸了当时没在乎这个问题随手做个记录，回过头来才发现人麻了，感觉公开的都不是很靠谱还得数据源自己管理。 搭建一个图床来保证图片不流失和图裂还是很有必要的不仅能提升图片管理的安全性和服务质量。我这里推荐存放源用GitHub（慢的话可能要套cdn）或者七牛云(绑定域名每月10G还不错够了)然后配合图床工具PicGo方便的进行图片上传与管理。插件推荐githubPlus
 
-当时我考虑过 GitHub 和七牛云，用 PicGo 配合 githubPlus 插件上传图片。传完能看到预览，就觉得这事办完了。后来才发现，文章里留下的只是一个地址。一旦地址失效，能不能把图补回去，就得看自己还留没留原图。
+cdn格式：https://cdn.jsdelivr.net/gh/myxiaoshen/mypic/gh/后面替换为自己的仓库地址
 
-那时记下的 CDN 地址格式是 `https://cdn.jsdelivr.net/gh/myxiaoshen/mypic/`，其中 `gh/` 后面对应仓库路径。我还用 FTP 备份和中转文件，把博客当作随时能翻的备忘录。
+![](https://cdn.jsdelivr.net/gh/myxiaoshen/mypic/img/1715840511643.jpg)
 
-[![原始照片、图纸和来源说明另行备份，网页使用的图片随 index.md 放在文章目录里并用相对路径引用](article-media.svg)](article-media.svg)
+#### 青龙面板,FTP,博客等等
 
-图里把图片分成了两份来管。网页上展示的这份就叫 `article-media.svg`，和 `index.md` 在同一个目录，正文用相对路径引用。换电脑时带走整个目录，预览一遍就能发现漏了哪些文件。原图、能接着编辑的图纸和出处，我还会另外备份。
+跑跑签到，话费流量机器人……自己研究，但感觉用处不大,羊毛党用的。 FTP用来备份或者中转文件。博客挂挂静态资源做个备忘。
 
-现在写教程，我还会多写一句，交代哪根线接哪个口，或者保存后应该看到什么结果。下回哪怕只剩文字，也能对着设备一步步核对。
+#### 赛博菩萨cloudflare
 
-## 定时任务、文件中转和博客
+**cloudflare**对于一些技术爱好者是一个非常好玩的服务可以防止DDOS，waf(人机校验过滤等)，静态资源托管，还有通过协议达到端口转发的作用，dns转发与管理还可以跑一些无服务的函数等等...用好了可以省下一笔不小的费用。还可以参考这个项目引导大家进入cloudflare的世界[awesome-cloudflare](https://github.com/zhuima/awesome-cloudflare),至于域名可以去namesilo或者CloudNS淘一个。
 
-我还试过青龙面板一类的定时工具。吸引我的地方一开始是签到、话费和流量提醒，后来发现日常最需要的还是备份和文件中转。博客挂一份经常要翻的资料，换台电脑就能接着看。
+![image-20240614163917366](https://cdn.jsdelivr.net/gh/myxiaoshen/mypic/img/image-20240614163917366.png)
 
-## Cloudflare 和网络服务
+#### AI密钥管理平台
 
-负载均衡和反向代理我试过 nginxWebUI，在线编程用 JupyterLab，轻量监控用 Beszel，DNS 管理看过 AdGuard。用 Cloudflare 时，我关注的是 DNS、静态资源托管、DDoS 防护、WAF 和无服务器函数，也收藏了 [awesome-cloudflare](https://github.com/zhuima/awesome-cloudflare)。
+ OpenaiAI 大模型接口管理 & 分发系统，支持很多种常见的大模型统一转换成openai的api格式用于处理，也可以当一个token网关管理费用也是不错的选择。 
 
-## AI 接口和共享测试平台
+![](https://s3.bmp.ovh/imgs/2024/05/15/5910f8ca70c6e6d4.jpg)
 
-[![旧版 One API 示意图，用户连到中间的网关，右边按接口类型分出了四条线](api-routing.png)](api-routing.png)
+#### 在线msf测试平台
 
-*旧稿中的请求分发示意。 [旧稿原图](https://s3.bmp.ovh/imgs/2024/05/15/5910f8ca70c6e6d4.jpg)*
+支持在浏览器中运行原生msfconsole,且支持多人协作，渗透测试工程师可以搭建着玩。
 
-我把这张图从左往右读。左边是自己写的应用，中间负责统一接口，右边才是不同服务。除了兼容请求格式，我还想把费用分开记，知道哪个项目用了多少、什么时候应该停用一把旧密钥。截图里保留服务名称和调用关系就够了。
+![image-20251027153652966](https://raw.githubusercontent.com/myxiaoshen/mypic/main/image-20251027153652966.png)
 
-旧文还夹着一页多人在线测试平台的记录。共享终端确实省了每个人都装一套环境的麻烦，不过训练环境、日常账号和真实业务资料得分开。谁能开会话，记录存多久，活动结束谁来清理，这几件事比界面长什么样更值得记。
+#### 软路由的妙用
 
-## 软路由的妙用
+软路由说白了就是一个服务器玩法自然多种多种多样，主要的是让他接管你的上网流量达到互联网上的的各种黑科技功能。搭建以及配置方面真没什么门槛，只要你认得汉字，都可以按照教程来，没人让你自己研究，网上的奶妈级教程多的很。教程方面直接看[Vedio Talk](https://www.vediotalk.com/)的博客。这类有云存储方面需求的可以上微软的开发者E5，通过某些开源项目可以搭建基于OneDrive的个人网盘一直续费到达一直免费用的效果具体教程访问[E5续订](https://qyi.io/archives/687.html)
+动态ip更新（家庭宽带路由）可以用网上的ddns或者[WayHome](https://github.com/zhangtory/WayHome)，ipv4公网打电话申请，v6需要通过域名转发，v4端口被禁用用端口转发解决或者再套一层dns转发(技术的本质是套娃)
 
-软路由的搭建我参考过 [Vedio Talk](https://www.vediotalk.com/)。路由管理用爱快，插件用 LEDE，家庭服务器上还可以用 KVM。我当时也折腾过基于 OneDrive 的个人网盘。家里宽带的地址会变化，所以还记了 DDNS 和 [WayHome](https://github.com/zhangtory/WayHome)。
-
-
-[![软路由旧菜单的三个局部，分别写着 AdGuard Home、动态 DNS 和磁盘监控。](router-menu.png)](router-menu.png)
-
-*从当年的插件菜单截了三行，并排放在一起。*
-
-这三项当初都在同一个很长的菜单里。我会在名字旁边记一句它能帮我查什么。
-
-| 遇到的事 | 回到菜单里找 |
-| --- | --- |
-| 想看域名怎样解析 | AdGuard Home |
-| 家里的公网地址变了 | 动态 DNS |
-| 共享目录突然写不进去 | 磁盘监控 |
-
-这样一来，换了主题、菜单挪了位置，也知道该找哪一项。
+系统相关：插件用iede，路由管控用ikuai,有需要搭建家庭服务器的可以直接上kvm或者不想折腾养老的话exis也行，插件相关直接上图：
+![](https://pic4.zhimg.com/80/v2-156857018d33b9a936bf2dcc8da6fe49_720w.jpg?source=1940ef5c)
